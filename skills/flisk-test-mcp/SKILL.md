@@ -14,6 +14,8 @@ python3 ~/.claude/skills/flisk-test-mcp/test_mcp.py <evidence-dir> --plugins-roo
 ```
 
 - `--servers build-me-an-app,helpdock` tests only some servers.
+- `--base search=http://localhost:8798` points a server at a local dev server, to test before deploy. Repeat it per server.
+- `--no-plugins` skips the plugin folders.
 - Evidence goes to `<evidence-dir>`: one JSON per server (`<name>.json`), one per plugin (`plugin-<name>.json`), and `summary.md`.
 - The exit code is 1 when any check fails.
 
@@ -21,8 +23,8 @@ python3 ~/.claude/skills/flisk-test-mcp/test_mcp.py <evidence-dir> --plugins-roo
 
 For each server:
 1. `initialize` returns a server name, `tools`, and `prompts` when prompts are expected.
-2. `tools/list` returns exactly the expected tools, and each has `readOnlyHint: true`.
-3. Each tool runs with its sample input, with no `isError` and some text.
+2. `tools/list` returns exactly the expected tools. Each has `readOnlyHint: true`, except the tools listed in the server's `writes`, which must say `false`.
+3. Each tool runs with its sample input (a tool whose sample is `None` is never called: it writes or needs a real id), with no `isError` and some text.
 4. An unknown tool is refused (a JSON-RPC error, or a result with `isError`).
 5. `prompts/list` returns exactly the expected prompts. A server with none passes only if it returns an empty list or an error.
 6. Each prompt runs with its sample arguments, and a prompt with a required argument is refused without it.

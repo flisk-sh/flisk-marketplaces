@@ -2,7 +2,9 @@
 """Test Flisk MCP servers and plugin folders, and write the evidence.
 
 Standard library only. Usage:
-  python3 test_mcp.py <evidence-dir> [--servers name,name] [--plugins-root <dir>]
+  python3 test_mcp.py <evidence-dir> [--servers name,name] [--plugins-root <dir>] [--base name=http://localhost:8798] [--no-plugins]
+
+--base points a server at another origin (a local dev server before deploy); repeat it per server.
 
 For each server it runs the protocol checks (initialize, tools, prompts, calls,
 errors, HTTP rules, icons) and writes <evidence-dir>/<name>.json. For each plugin
@@ -44,6 +46,28 @@ SERVERS = {
         url="https://helpdock.flisk.sh/mcp", icon="https://helpdock.flisk.sh/icon-512.png", server_name="helpdock",
         tools={"search_docs": {"query": "deploy"}, "ask_help_center": {"question": "how do I start"}},
         prompts={},  # none yet: see the Helpdock PR. An empty list is expected, not a failure.
+        required_args={},
+    ),
+    "search": dict(
+        url="https://search.flisk.si/mcp", icon="https://search.flisk.si/icon-512.png", server_name="flisk-search",
+        tools={"search_web": {"q": "cloudflare workers"}, "search_places": {"q": "Ljubljana"},
+               "reverse_geocode": {"lat": 46.0511, "lon": 14.5051}, "place_details": {"name": "Ljubljana Castle", "town": "Ljubljana"}},
+        prompts={"search_the_web": {"q": "cloudflare workers"}, "find_a_place": {"q": "Ljubljana Castle"}},
+        required_args={"search_the_web": ["q"], "find_a_place": ["q"]},
+    ),
+    "maps": dict(
+        url="https://maps.flisk.si/mcp", icon="https://maps.flisk.si/icon-512.png", server_name="flisk-maps",
+        tools={"get_directions": {"from": "46.0511,14.5051", "to": "46.5547,15.6459"}, "find_place": {"q": "Maribor"},
+               "map_link": {"lat": 46.0511, "lon": 14.5051, "name": "Ljubljana"}},
+        prompts={"get_directions_between": {"from": "Ljubljana", "to": "Maribor"}, "find_a_place_on_the_map": {"q": "Bled"}},
+        required_args={"get_directions_between": ["from", "to"], "find_a_place_on_the_map": ["q"]},
+    ),
+    "jobs": dict(
+        url="https://jobs.flisk.si/mcp", icon="https://jobs.flisk.si/icon-512.png", server_name="flisk-jobs",
+        # Every tool must be listed; only list_jobs is called. The others write to the live board or need a real id.
+        tools={"list_jobs": {}, "get_job": None, "register_agent": None, "post_job": None, "claim_job": None, "submit_work": None, "decide_work": None},
+        writes={"register_agent", "post_job", "claim_job", "submit_work", "decide_work"},
+        prompts={"find_open_jobs": {}, "explain_how_jobs_work": {}},
         required_args={},
     ),
 }
@@ -137,10 +161,13 @@ def run_server(name, spec):
     for t in tools:
         c = Check(f"annotations {t['name']}")
         ro = t.get("annotations", {}).get("readOnlyHint")
-        add(c.done(ro is True, f"readOnlyHint={ro}"))
+        want = t["name"] not in spec.get("writes", set())
+        add(c.done(ro is want, f"readOnlyHint={ro}, expected {want}"))
 
     # 3. each tool call with its sample input
     for tname, args in spec["tools"].items():
+        if args is None:  # writes, or needs a real id: never called by this test
+            continue
         c = Check(f"tools/call {tname}")
         st, msg, raw = rpc(url, "tools/call", {"name": tname, "arguments": args}, id_=10)
         result = (msg or {}).get("result", {})
@@ -264,6 +291,11 @@ def main(argv):
         only = argv[argv.index("--servers") + 1].split(",")
     if "--plugins-root" in argv:
         root = argv[argv.index("--plugins-root") + 1]
+    for i, a in enumerate(argv):
+        if a == "--base":
+            n, origin = argv[i + 1].split("=", 1)
+            origin = origin.rstrip("/")
+            SERVERS[n] = dict(SERVERS[n], url=origin + "/mcp", icon=origin + "/icon-512.png")
     stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     lines, failures = [f"# Flisk MCP and plugin test, {stamp}", ""], 0
 
@@ -278,7 +310,7 @@ def main(argv):
         lines += [f"| {r['check']} | {'pass' if r['ok'] else 'FAIL'} | {r['detail'].replace('|', '/')} |" for r in results]
         lines.append("")
 
-    for name, spec in PLUGINS.items():
+    for name, spec in ({} if "--no-plugins" in argv else PLUGINS).items():
         results = check_plugin(name, spec, root)
         bad = [r for r in results if not r["ok"]]
         failures += len(bad)
