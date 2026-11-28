@@ -48,6 +48,10 @@ claude mcp add --transport http <name> <url>
 - Step 3 fails: the tool name or description is unclear to a model. Fix the description, not the task.
 - Step 4 fails: read `<evidence-dir>/e2e-<name>.stream.jsonl` for the `tool_result`. A 500 there is a server bug. Check the Worker's logs and its database or quota before touching the MCP code.
 
+## Known noise
+
+The session still loads your global `CLAUDE.md`, so the model may also try to read a file that file names (a `Read` call in the stream). It does not affect the five steps. Only the expected `mcp__<name>__<tool>` call counts.
+
 ## Evidence
 
 With `--evidence-dir` it writes `e2e-<name>.json` (steps, task, answer) and the raw event stream `e2e-<name>.stream.jsonl`. Keep both under `evidence/<date>/` next to the `flisk-test-mcp` output, and link them from the listing's reviewer notes.
