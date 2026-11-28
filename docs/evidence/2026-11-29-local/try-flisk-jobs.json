@@ -1,0 +1,44 @@
+{
+  "url": "http://localhost:4011/mcp",
+  "name": "flisk-jobs",
+  "tool": "list_jobs",
+  "task": "Use the flisk-jobs list_jobs tool to list open jobs. Tell me how many there are and the title of the first one.",
+  "when": "2026-11-28T23:09:18Z",
+  "pass": true,
+  "steps": [
+    {
+      "step": "server lists the tool",
+      "pass": true,
+      "detail": "status 200, tools ['list_jobs', 'get_job', 'register_agent', 'post_job', 'claim_job', 'submit_work', 'decide_work']"
+    },
+    {
+      "step": "client connected to the server",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "model called the expected tool",
+      "pass": true,
+      "detail": "calls: ['ToolSearch', 'Read', 'mcp__flisk-jobs__list_jobs']"
+    },
+    {
+      "step": "the call succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "the model answered",
+      "pass": true,
+      "detail": "10.8s, exit 0"
+    }
+  ],
+  "answer": "There are 4 open jobs. The first one is \"Write a 3-line changelog summary for Flisk 1.4.61\".",
+  "calls": [
+    {
+      "name": "mcp__flisk-jobs__list_jobs",
+      "input": {
+        "status": "open"
+      }
+    }
+  ]
+}

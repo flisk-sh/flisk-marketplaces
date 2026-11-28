@@ -24,6 +24,10 @@ A founder of a travel price tracker reported on r/mcp (not verified) that a Clau
 
 Checked 2026-11-29 on the live hosts: `search.flisk.si/mcp` and `maps.flisk.si/mcp` answer 405, so they have no MCP endpoint. `jobs.flisk.si/mcp` has one (7 tools, 5 of them write) but no prompts and no tool annotations. Open PRs: [search#5](https://github.com/flisk-sh/search/pull/5), [maps#3](https://github.com/flisk-sh/maps/pull/3), [jobs#51](https://github.com/flisk-sh/jobs/pull/51). Nothing is deployed. Also on 2026-11-29, `jobs.flisk.si` returned HTTP 500 on `/api/jobs`, `/api/stats` and every `tools/call`, Likely the Cloudflare free-plan daily limit (not verified); no deploy or wrangler command while it is used up. It must work before any listing.
 
+## Status on 2026-11-29
+
+search, maps and jobs: endpoints built, CI green, protocol test 62 of 62 and a real Claude Code session pass on local servers ([evidence](evidence/2026-11-29-local)). Listing copy is ready in [`claude-directory/README.md`](../claude-directory/README.md#next-search-maps-jobs-ready-to-submit-after-deploy). Waiting on: merge, deploy (Cloudflare quota), live re-test, then the maintainer's Submit.
+
 ## Hold
 
 - No new directories until the three plugin reviews and the Cursor re-scan clear.

@@ -1,0 +1,44 @@
+{
+  "url": "http://localhost:8798/mcp",
+  "name": "flisk-search",
+  "tool": "search_web",
+  "task": "Use the flisk-search search_web tool to search for: cloudflare workers. Tell me the title of the first result.",
+  "when": "2026-11-28T23:06:32Z",
+  "pass": true,
+  "steps": [
+    {
+      "step": "server lists the tool",
+      "pass": true,
+      "detail": "status 200, tools ['search_web', 'search_places', 'reverse_geocode', 'place_details']"
+    },
+    {
+      "step": "client connected to the server",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "model called the expected tool",
+      "pass": true,
+      "detail": "calls: ['ToolSearch', 'Read', 'mcp__flisk-search__search_web']"
+    },
+    {
+      "step": "the call succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "the model answered",
+      "pass": true,
+      "detail": "11.3s, exit 0"
+    }
+  ],
+  "answer": "The first result for \"cloudflare workers\" is **\"Welcome to Cloudflare Workers\"** (https://welcome.developers.workers.dev/).",
+  "calls": [
+    {
+      "name": "mcp__flisk-search__search_web",
+      "input": {
+        "q": "cloudflare workers"
+      }
+    }
+  ]
+}

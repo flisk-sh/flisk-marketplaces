@@ -1,0 +1,107 @@
+{
+  "target": "maps",
+  "url": "http://localhost:8797/mcp",
+  "run_at": "2026-11-28T23:24:03+00:00",
+  "checks": [
+    {
+      "check": "initialize",
+      "ok": true,
+      "detail": "status 200, server flisk-maps, capabilities ['tools', 'prompts']"
+    },
+    {
+      "check": "tools/list",
+      "ok": true,
+      "detail": "tools ['find_place', 'get_directions', 'map_link'], expected ['find_place', 'get_directions', 'map_link']"
+    },
+    {
+      "check": "annotations get_directions",
+      "ok": true,
+      "detail": "readOnlyHint=True, expected True"
+    },
+    {
+      "check": "annotations find_place",
+      "ok": true,
+      "detail": "readOnlyHint=True, expected True"
+    },
+    {
+      "check": "annotations map_link",
+      "ok": true,
+      "detail": "readOnlyHint=True, expected True"
+    },
+    {
+      "check": "tools/call get_directions",
+      "ok": true,
+      "detail": "status 200, isError None, text 46.0511, 14.5051 to 46.5547, 15.6459 by car: 126.0 km, about 90 min.\n1. Head northwest (77 m)\n2. Turn left onto Slovenska cesta (109 m)\n3. Turn right onto Šubič"
+    },
+    {
+      "check": "tools/call find_place",
+      "ok": true,
+      "detail": "status 200, isError None, text 1. Maribor, 2000, Slovenia (City) at 46.55764,15.64559: http://localhost:8797/?place=46.55764,15.64559&name=Maribor&address=2000%2C%20Slovenia\n2. Maribor, Vhod "
+    },
+    {
+      "check": "tools/call map_link",
+      "ok": true,
+      "detail": "status 200, isError None, text http://localhost:8797/?place=46.0511,14.5051&name=Ljubljana"
+    },
+    {
+      "check": "unknown tool is refused",
+      "ok": true,
+      "detail": "{'code': -32602, 'message': 'Unknown tool: no_such_tool'}"
+    },
+    {
+      "check": "prompts/list",
+      "ok": true,
+      "detail": "prompts ['find_a_place_on_the_map', 'get_directions_between'], expected ['find_a_place_on_the_map', 'get_directions_between']"
+    },
+    {
+      "check": "prompts/get get_directions_between",
+      "ok": true,
+      "detail": "text Use the get_directions tool to get directions from \"Ljubljana\" to \"Maribor\". Tell me the distance, the travel time and the main steps, and give me the map link."
+    },
+    {
+      "check": "prompts/get get_directions_between without its required argument is refused",
+      "ok": true,
+      "detail": "{'code': -32602, 'message': 'Unknown prompt or missing argument: get_directions_between'}"
+    },
+    {
+      "check": "prompts/get find_a_place_on_the_map",
+      "ok": true,
+      "detail": "text Use the find_place tool to look for \"Bled\". List the best matches with their addresses and map links."
+    },
+    {
+      "check": "prompts/get find_a_place_on_the_map without its required argument is refused",
+      "ok": true,
+      "detail": "{'code': -32602, 'message': 'Unknown prompt or missing argument: find_a_place_on_the_map'}"
+    },
+    {
+      "check": "unknown method is refused (-32601)",
+      "ok": true,
+      "detail": "{'code': -32601, 'message': 'Method not found: no/such_method'}"
+    },
+    {
+      "check": "bad JSON is refused (-32700, HTTP 400)",
+      "ok": true,
+      "detail": "status 400 {\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}"
+    },
+    {
+      "check": "GET is refused (405)",
+      "ok": true,
+      "detail": "status 405"
+    },
+    {
+      "check": "accepts a JSON-only client (not 406)",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "check": "icon-512.png is a PNG",
+      "ok": true,
+      "detail": "status 200 image/png"
+    },
+    {
+      "check": "favicon.ico is served",
+      "ok": true,
+      "detail": "status 200 image/x-icon"
+    }
+  ]
+}

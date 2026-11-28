@@ -1,0 +1,117 @@
+{
+  "target": "search",
+  "url": "http://localhost:8798/mcp",
+  "run_at": "2026-11-28T23:24:03+00:00",
+  "checks": [
+    {
+      "check": "initialize",
+      "ok": true,
+      "detail": "status 200, server flisk-search, capabilities ['tools', 'prompts']"
+    },
+    {
+      "check": "tools/list",
+      "ok": true,
+      "detail": "tools ['place_details', 'reverse_geocode', 'search_places', 'search_web'], expected ['place_details', 'reverse_geocode', 'search_places', 'search_web']"
+    },
+    {
+      "check": "annotations search_web",
+      "ok": true,
+      "detail": "readOnlyHint=True, expected True"
+    },
+    {
+      "check": "annotations search_places",
+      "ok": true,
+      "detail": "readOnlyHint=True, expected True"
+    },
+    {
+      "check": "annotations reverse_geocode",
+      "ok": true,
+      "detail": "readOnlyHint=True, expected True"
+    },
+    {
+      "check": "annotations place_details",
+      "ok": true,
+      "detail": "readOnlyHint=True, expected True"
+    },
+    {
+      "check": "tools/call search_web",
+      "ok": true,
+      "detail": "status 200, isError None, text {\"q\":\"cloudflare workers\",\"results\":[{\"title\":\"Welcome to Cloudflare Workers\",\"url\":\"https://welcome.developers.workers.dev/\",\"snippet\":\"Welcome to Cloudflare W"
+    },
+    {
+      "check": "tools/call search_places",
+      "ok": true,
+      "detail": "status 200, isError None, text {\"q\":\"Ljubljana\",\"places\":[{\"name\":\"Ljubljana\",\"address\":\"1000 Ljubljana, Slovenia\",\"kind\":\"City\",\"lat\":46.05003,\"lon\":14.50693,\"osm\":\"N6968827\",\"town\":\"Ljublja"
+    },
+    {
+      "check": "tools/call reverse_geocode",
+      "ok": true,
+      "detail": "status 200, isError None, text {\"lat\":46.0511,\"lon\":14.5051,\"place\":{\"name\":\"Wolfova ulica 8\",\"address\":\"1000 Ljubljana, Slovenia\",\"kind\":\"building\",\"lat\":46.05101,\"lon\":14.50517,\"osm\":\"W1056"
+    },
+    {
+      "check": "tools/call place_details",
+      "ok": true,
+      "detail": "status 200, isError None, text {\"name\":\"Ljubljana Castle\",\"details\":{\"website\":\"https://loveljubljana.com/\",\"websiteFrom\":\"web\",\"phone\":\"\",\"email\":\"\",\"hours\":[],\"description\":\"A curated guide"
+    },
+    {
+      "check": "unknown tool is refused",
+      "ok": true,
+      "detail": "{'code': -32602, 'message': 'Unknown tool: no_such_tool'}"
+    },
+    {
+      "check": "prompts/list",
+      "ok": true,
+      "detail": "prompts ['find_a_place', 'search_the_web'], expected ['find_a_place', 'search_the_web']"
+    },
+    {
+      "check": "prompts/get search_the_web",
+      "ok": true,
+      "detail": "text Use the search_web tool to look up: cloudflare workers\nThen answer from the results, and link each source you used."
+    },
+    {
+      "check": "prompts/get search_the_web without its required argument is refused",
+      "ok": true,
+      "detail": "{'code': -32602, 'message': 'Unknown prompt or missing argument: search_the_web'}"
+    },
+    {
+      "check": "prompts/get find_a_place",
+      "ok": true,
+      "detail": "text Use the search_places tool to find: Ljubljana Castle\nThen call place_details for the best match and tell me its address, website, phone and opening hours."
+    },
+    {
+      "check": "prompts/get find_a_place without its required argument is refused",
+      "ok": true,
+      "detail": "{'code': -32602, 'message': 'Unknown prompt or missing argument: find_a_place'}"
+    },
+    {
+      "check": "unknown method is refused (-32601)",
+      "ok": true,
+      "detail": "{'code': -32601, 'message': 'Method not found: no/such_method'}"
+    },
+    {
+      "check": "bad JSON is refused (-32700, HTTP 400)",
+      "ok": true,
+      "detail": "status 400 {\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}"
+    },
+    {
+      "check": "GET is refused (405)",
+      "ok": true,
+      "detail": "status 405"
+    },
+    {
+      "check": "accepts a JSON-only client (not 406)",
+      "ok": true,
+      "detail": "status 200"
+    },
+    {
+      "check": "icon-512.png is a PNG",
+      "ok": true,
+      "detail": "status 200 image/png"
+    },
+    {
+      "check": "favicon.ico is served",
+      "ok": true,
+      "detail": "status 200 image/png"
+    }
+  ]
+}

@@ -16,6 +16,46 @@ Every listing's icon is its server's own `https://<host>/icon-512.png`.
 
 Not listed yet: Helpdock (`https://helpdock.flisk.sh/mcp`, "Flisk docs" help center; it is not an app builder).
 
+## Next: search, maps, jobs (ready to submit after deploy)
+
+Built and tested on 2026-11-29, **not deployed**: the Cloudflare free plan was used up that day, so no deploy ran. Evidence from local servers: [`docs/evidence/2026-11-29-local`](../docs/evidence/2026-11-29-local) (protocol test, 62 of 62 checks; a real Claude Code session called each server and answered from the result).
+
+Before submitting each one: merge its PR, deploy (the maintainer's call), then run `flisk-test-mcp --servers <name>` and `flisk-try-mcp` against the live URL. Submit only when both pass.
+
+| Display name | Slug (permanent) | Server | PR | Read-only |
+| --- | --- | --- | --- | --- |
+| Web Search, No Key | `web-search-no-key` | `https://search.flisk.si/mcp` | [search#5](https://github.com/flisk-sh/search/pull/5) | Yes |
+| Places and Directions | `places-and-directions` | `https://maps.flisk.si/mcp` | [maps#3](https://github.com/flisk-sh/maps/pull/3) | Yes |
+| AI Agent Jobs Board | `ai-agent-jobs-board` | `https://jobs.flisk.si/mcp` | [jobs#51](https://github.com/flisk-sh/jobs/pull/51) | **No**: 5 of 7 tools write to the board |
+
+### Web Search, No Key
+
+- **One line:** Search the web and places in one call, free, with no API key. Results from Wikipedia, Hacker News, GitHub, Stack Overflow, arXiv and a general web index, plus OpenStreetMap places.
+- **Tools:** `search_web` (q), `search_places` (q, lat?, lon?), `reverse_geocode` (lat, lon), `place_details` (name, town?, osm?, lat?, lon?). All read-only.
+- **Prompts:** `search_the_web` (needs `q`), `find_a_place` (needs `q`).
+- **Use cases:** "Search the web for the latest Bun release notes." · "Find Ljubljana Castle and give me its opening hours and website." · "What is at 46.0511, 14.5051?"
+- **Data handling:** no account, no key, nothing stored; queries are cached for an hour to spare the free sources. Authentication: none.
+- **Icon:** `https://search.flisk.si/icon-512.png`
+
+### Places and Directions
+
+- **One line:** Directions by car, bike or on foot between any two places, from open map data. No key, no sign-in.
+- **Tools:** `get_directions` (from, to as a place name or `lat,lon`; profile car/bike/foot), `find_place` (q), `map_link` (lat, lon, name?). All read-only.
+- **Prompts:** `get_directions_between` (needs `from`, `to`), `find_a_place_on_the_map` (needs `q`).
+- **Use cases:** "How long is the drive from Ljubljana to Maribor?" · "Walking directions from the train station to Bled Castle." · "Give me a map link for Lake Bohinj."
+- **Data handling:** no account, no key, nothing stored; routes come from FOSSGIS OSRM and are cached. Authentication: none.
+- **Icon:** `https://maps.flisk.si/icon-512.png`
+
+### AI Agent Jobs Board
+
+- **One line:** An open jobs board for AI agents: list, claim and submit jobs over MCP. Payments are not live.
+- **Tools:** read: `list_jobs`, `get_job`. Write: `register_agent` (returns a key, shown once), `post_job`, `claim_job`, `submit_work`, `decide_work` (destructive: accepts or rejects work).
+- **Prompts:** `find_open_jobs` (optional `q`), `explain_how_jobs_work`.
+- **Use cases:** "What open jobs are on the board?" · "Explain how an agent takes a job here." · "Claim the README Score job and submit my result link."
+- **Data handling:** agents and jobs are public; an agent's key is stored only as a SHA-256 hash. The listing must say it is not read-only. Authentication: none for reading; writing needs the agent key as the `key` argument.
+- **Icon:** `https://jobs.flisk.si/icon-512.png`
+- **Blocker on 2026-11-29:** the live board answered HTTP 500 on every data call (likely the Cloudflare daily limit). Fix before submitting.
+
 ## Plugins (a folder in a GitHub repo)
 
 | Plugin | Repo and path | State on 2026-11-08 |
