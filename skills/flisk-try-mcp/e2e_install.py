@@ -10,9 +10,33 @@ expected tool, the call succeeds, and the answer uses the result. It never touch
 the server is loaded from a throwaway --mcp-config file with --strict-mcp-config, in an empty temp folder,
 and only the one tool is allowed. Exit code 1 when any step fails.
 """
-import argparse, json, os, shutil, subprocess, sys, tempfile, time, urllib.request, urllib.error
+import argparse, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request, urllib.error
 
 ACCEPT = "application/json, text/event-stream"
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
+
+
+def checked_url(u):
+    """Only an http(s) address with a host, so the script cannot be pointed at file: or other schemes."""
+    p = urllib.parse.urlsplit(u)
+    if p.scheme not in ("http", "https") or not p.hostname or p.username or p.password:
+        raise SystemExit(f"--url must be an http(s) address with a host, got {u!r}")
+    return urllib.parse.urlunsplit((p.scheme, p.netloc, p.path or "/", p.query, ""))
+
+
+def checked_name(v, flag):
+    if not NAME.fullmatch(v or ""):
+        raise SystemExit(f"{flag} must be letters, digits, - or _ (max 64), got {v!r}")
+    return v
+
+
+def evidence_file(folder, filename):
+    """A file directly inside the evidence folder; the name is built only from checked parts."""
+    base = os.path.realpath(folder)
+    path = os.path.realpath(os.path.join(base, os.path.basename(filename)))
+    if os.path.dirname(path) != base:
+        raise SystemExit("evidence path escapes the evidence folder")
+    return path
 
 
 def rpc(url, method, params=None, id_=1, timeout=20):
@@ -38,6 +62,14 @@ def main():
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--evidence-dir", default=None)
     a = ap.parse_args()
+    a.url = checked_url(a.url)
+    a.name = checked_name(a.name, "--name")
+    a.tool = checked_name(a.tool, "--tool")
+    a.model = checked_name(a.model, "--model")
+    if not a.task.strip() or a.task.lstrip().startswith("-"):
+        raise SystemExit("--task must be a plain sentence (not empty, not starting with -)")
+    if not 1 <= a.max_turns <= 10 or not 10 <= a.timeout <= 600:
+        raise SystemExit("--max-turns must be 1-10 and --timeout 10-600")
 
     steps, ok = [], True
 
@@ -61,7 +93,8 @@ def main():
     # 2. Install into a throwaway config and run one real headless session.
     work = tempfile.mkdtemp(prefix="flisk-e2e-")
     cfg = os.path.join(work, "mcp.json")
-    json.dump({"mcpServers": {a.name: {"type": "http", "url": a.url}}}, open(cfg, "w"))
+    with open(cfg, "w") as f:
+        json.dump({"mcpServers": {a.name: {"type": "http", "url": a.url}}}, f)
     full = f"mcp__{a.name}__{a.tool}"
     cmd = ["claude", "-p", a.task, "--mcp-config", cfg, "--strict-mcp-config", "--allowedTools", full,
            "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--max-turns", str(a.max_turns), "--model", a.model]
@@ -76,7 +109,8 @@ def main():
 
     if a.evidence_dir:
         os.makedirs(a.evidence_dir, exist_ok=True)
-        open(os.path.join(a.evidence_dir, f"e2e-{a.name}.stream.jsonl"), "w").write(out)
+        with open(evidence_file(a.evidence_dir, f"e2e-{a.name}.stream.jsonl"), "w") as f:
+            f.write(out)
     events = []
     for line in out.splitlines():
         try:
@@ -119,8 +153,9 @@ def finish(a, steps, ok, extra):
     print("RESULT:", "PASS" if ok else "FAIL")
     if a.evidence_dir:
         os.makedirs(a.evidence_dir, exist_ok=True)
-        path = os.path.join(a.evidence_dir, f"e2e-{a.name}.json")
-        json.dump({"url": a.url, "name": a.name, "tool": a.tool, "task": a.task, "when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pass": ok, "steps": steps, **(extra or {})}, open(path, "w"), indent=2)
+        path = evidence_file(a.evidence_dir, f"e2e-{a.name}.json")
+        with open(path, "w") as f:
+            json.dump({"url": a.url, "name": a.name, "tool": a.tool, "task": a.task, "when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pass": ok, "steps": steps, **(extra or {})}, f, indent=2)
         print("evidence:", path)
     return 0 if ok else 1
 
