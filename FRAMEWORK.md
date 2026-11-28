@@ -62,6 +62,7 @@ The Zachman matrix below uses the usual six questions as columns (What, How, Whe
 | `flisk-list-openai-plugin` | ChatGPT and Codex package (parked) |
 | `flisk-list-toolradar` | Toolradar submit or claim |
 | `flisk-test-mcp` | Test every server and plugin, keep evidence |
+| `flisk-e2e-mcp` | Install a server in a real Claude Code session and check the model can use it |
 
 ## 3. Where each product is listed
 

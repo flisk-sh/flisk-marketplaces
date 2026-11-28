@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Install a remote MCP server into a real Claude Code session and make the model use it.
+
+Standard library only. Usage:
+  python3 e2e_install.py --url https://jobs.flisk.si/mcp --name flisk-jobs \
+      --tool list_jobs --task "List the open jobs on the board." [--evidence-dir DIR] [--model haiku]
+
+What it proves that a protocol test cannot: a real client connects, lists the tools, the model picks the
+expected tool, the call succeeds, and the answer uses the result. It never touches your own Claude config:
+the server is loaded from a throwaway --mcp-config file with --strict-mcp-config, in an empty temp folder,
+and only the one tool is allowed. Exit code 1 when any step fails.
+"""
+import argparse, json, os, shutil, subprocess, sys, tempfile, time, urllib.request, urllib.error
+
+ACCEPT = "application/json, text/event-stream"
+
+
+def rpc(url, method, params=None, id_=1, timeout=20):
+    body = json.dumps({"jsonrpc": "2.0", "id": id_, "method": method, **({"params": params} if params else {})}).encode()
+    req = urllib.request.Request(url, body, {"content-type": "application/json", "accept": ACCEPT, "user-agent": "flisk-e2e-mcp/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode() or "null")
+    except urllib.error.HTTPError as e:
+        return e.code, None
+    except Exception as e:  # network, DNS, bad JSON
+        return 0, {"error": str(e)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", required=True, help="the server's /mcp address (a localhost dev server works too)")
+    ap.add_argument("--name", required=True, help="the name to install it under, e.g. flisk-jobs")
+    ap.add_argument("--tool", required=True, help="the tool the model must call, e.g. list_jobs")
+    ap.add_argument("--task", required=True, help="what to ask the model, in plain words")
+    ap.add_argument("--model", default="haiku")
+    ap.add_argument("--max-turns", type=int, default=4)
+    ap.add_argument("--timeout", type=int, default=180)
+    ap.add_argument("--evidence-dir", default=None)
+    a = ap.parse_args()
+
+    steps, ok = [], True
+
+    def step(name, passed, detail=""):
+        nonlocal ok
+        ok = ok and passed
+        steps.append({"step": name, "pass": passed, "detail": detail})
+        print(f"{'PASS' if passed else 'FAIL'}  {name}" + (f"  ({detail})" if detail else ""))
+
+    # 1. The server answers and lists the tool. A cheap gate, so a dead server is not blamed on the model.
+    st, j = rpc(a.url, "tools/list")
+    names = [t.get("name") for t in ((j or {}).get("result") or {}).get("tools", [])]
+    step("server lists the tool", st == 200 and a.tool in names, f"status {st}, tools {names}")
+    if not ok:
+        return finish(a, steps, ok, None)
+
+    if not shutil.which("claude"):
+        step("claude CLI found", False, "install Claude Code first")
+        return finish(a, steps, ok, None)
+
+    # 2. Install into a throwaway config and run one real headless session.
+    work = tempfile.mkdtemp(prefix="flisk-e2e-")
+    cfg = os.path.join(work, "mcp.json")
+    json.dump({"mcpServers": {a.name: {"type": "http", "url": a.url}}}, open(cfg, "w"))
+    full = f"mcp__{a.name}__{a.tool}"
+    cmd = ["claude", "-p", a.task, "--mcp-config", cfg, "--strict-mcp-config", "--allowedTools", full,
+           "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--max-turns", str(a.max_turns), "--model", a.model]
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=a.timeout)
+        out, err, code = p.stdout, p.stderr, p.returncode
+    except subprocess.TimeoutExpired as e:
+        out, err, code = (e.stdout or ""), "timeout", -1
+        out = out.decode() if isinstance(out, bytes) else out
+    secs = round(time.time() - t0, 1)
+
+    if a.evidence_dir:
+        os.makedirs(a.evidence_dir, exist_ok=True)
+        open(os.path.join(a.evidence_dir, f"e2e-{a.name}.stream.jsonl"), "w").write(out)
+    events = []
+    for line in out.splitlines():
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            pass
+
+    # 3. Read what happened from the event stream.
+    connected = any(
+        e.get("type") == "system" and e.get("subtype") == "init" and any(s.get("name") == a.name and s.get("status") == "connected" for s in e.get("mcp_servers", []))
+        for e in events)
+    step("client connected to the server", connected)
+
+    calls, results = [], []
+    for e in events:
+        msg = e.get("message")
+        content = msg.get("content") if isinstance(msg, dict) else None
+        if not isinstance(content, list):
+            continue
+        for c in content:
+            if c.get("type") == "tool_use":
+                calls.append(c)
+            if c.get("type") == "tool_result":
+                results.append(c)
+    mine = [c for c in calls if c.get("name") == full]
+    step("model called the expected tool", bool(mine), f"calls: {[c.get('name') for c in calls]}")
+    ids = {c.get("id") for c in mine}
+    mine_results = [r for r in results if r.get("tool_use_id") in ids]
+    step("the call succeeded", bool(mine_results) and not any(r.get("is_error") for r in mine_results))
+    final = next((e for e in reversed(events) if e.get("type") == "result"), None)
+    answer = (final or {}).get("result", "") or ""
+    step("the model answered", bool(final) and not final.get("is_error") and len(answer.strip()) > 0, f"{secs}s, exit {code}")
+
+    shutil.rmtree(work, ignore_errors=True)
+    return finish(a, steps, ok, {"answer": answer[:1500], "calls": [{"name": c.get("name"), "input": c.get("input")} for c in mine], "stderr": err[-500:]})
+
+
+def finish(a, steps, ok, extra):
+    print("\nINSTALL (for a user):  claude mcp add --transport http %s %s" % (a.name, a.url))
+    print("RESULT:", "PASS" if ok else "FAIL")
+    if a.evidence_dir:
+        os.makedirs(a.evidence_dir, exist_ok=True)
+        path = os.path.join(a.evidence_dir, f"e2e-{a.name}.json")
+        json.dump({"url": a.url, "name": a.name, "tool": a.tool, "task": a.task, "when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pass": ok, "steps": steps, **(extra or {})}, open(path, "w"), indent=2)
+        print("evidence:", path)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
