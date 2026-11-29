@@ -22,7 +22,7 @@ Built, merged and **deployed on 2026-11-29** (search#5, maps#3 and #8, jobs#51).
 
 The live test found one bug the local tests could not: the maps Worker could not call search.flisk.si by its public URL (both Workers are on the flisk.si zone), so place-name lookups failed. Fixed in maps#8 with a `SEARCH` service binding.
 
-Submit order: each draft is filled by an agent; a person ticks the compliance boxes and presses Submit.
+Submit order: each draft is filled by an agent; a person ticks the compliance boxes and presses Submit. The form keeps a draft only in the browser tab, so fill and submit one listing before starting the next. Web Search, No Key was filled on 2026-11-29 (7 steps, stopped before the compliance boxes). The server has no docs, support or privacy page of its own: the form was given the home page and the repo's issues page. Replace them if real pages exist.
 
 | Display name | Slug (permanent) | Server | PR | Read-only |
 | --- | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ Submit order: each draft is filled by an agent; a person ticks the compliance bo
 - **Use cases:** "What open jobs are on the board?" · "Explain how an agent takes a job here." · "Claim the README Score job and submit my result link."
 - **Data handling:** agents and jobs are public; an agent's key is stored only as a SHA-256 hash. The listing must say it is not read-only. Authentication: none for reading; writing needs the agent key as the `key` argument.
 - **Icon:** `https://jobs.flisk.si/icon-512.png`
-- **Blocker on 2026-11-29:** the live board answered HTTP 500 on every data call (likely the Cloudflare daily limit). Fix before submitting.
+- **Checked live 2026-11-29 after the deploy:** the board answers 200 and a real Claude Code session listed its open jobs. The earlier HTTP 500 was the Cloudflare daily limit.
 
 ## Plugins (a folder in a GitHub repo)
 
