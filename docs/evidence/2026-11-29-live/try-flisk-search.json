@@ -1,0 +1,44 @@
+{
+  "url": "https://search.flisk.si/mcp",
+  "name": "flisk-search",
+  "tool": "search_web",
+  "task": "Use the flisk-search search_web tool to search for: bun runtime. Tell me the title of the first result.",
+  "when": "2026-11-29T01:21:37Z",
+  "pass": true,
+  "steps": [
+    {
+      "step": "server lists the tool",
+      "pass": true,
+      "detail": "status 200, tools ['search_web', 'search_places', 'reverse_geocode', 'place_details']"
+    },
+    {
+      "step": "client connected to the server",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "model called the expected tool",
+      "pass": true,
+      "detail": "calls: ['ToolSearch', 'Read', 'mcp__flisk-search__search_web']"
+    },
+    {
+      "step": "the call succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "the model answered",
+      "pass": true,
+      "detail": "48.3s, exit 0"
+    }
+  ],
+  "answer": "The first result for \"bun runtime\" is **\"Bun \u2014 A fast all-in-one JavaScript runtime\"** (https://bun.sh/).",
+  "calls": [
+    {
+      "name": "mcp__flisk-search__search_web",
+      "input": {
+        "q": "bun runtime"
+      }
+    }
+  ]
+}

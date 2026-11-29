@@ -1,0 +1,45 @@
+{
+  "url": "https://maps.flisk.si/mcp",
+  "name": "flisk-maps",
+  "tool": "get_directions",
+  "task": "Use the flisk-maps get_directions tool for driving directions from Ljubljana to Maribor, using the place names. Tell me the distance in km.",
+  "when": "2026-11-29T01:21:50Z",
+  "pass": true,
+  "steps": [
+    {
+      "step": "server lists the tool",
+      "pass": true,
+      "detail": "status 200, tools ['get_directions', 'find_place', 'map_link']"
+    },
+    {
+      "step": "client connected to the server",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "model called the expected tool",
+      "pass": true,
+      "detail": "calls: ['ToolSearch', 'Read', 'mcp__flisk-maps__get_directions']"
+    },
+    {
+      "step": "the call succeeded",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "step": "the model answered",
+      "pass": true,
+      "detail": "11.9s, exit 0"
+    }
+  ],
+  "answer": "The driving route from Ljubljana to Maribor is **125.7 km**, about 1 h 29 min (5,339 s) by car. It runs mostly on the A1 motorway.",
+  "calls": [
+    {
+      "name": "mcp__flisk-maps__get_directions",
+      "input": {
+        "from": "Ljubljana",
+        "to": "Maribor"
+      }
+    }
+  ]
+}

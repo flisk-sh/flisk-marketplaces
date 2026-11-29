@@ -18,9 +18,11 @@ Not listed yet: Helpdock (`https://helpdock.flisk.sh/mcp`, "Flisk docs" help cen
 
 ## Next: search, maps, jobs (ready to submit after deploy)
 
-Built and tested on 2026-11-29, **not deployed**: the Cloudflare free plan was used up that day, so no deploy ran. Evidence from local servers: [`docs/evidence/2026-11-29-local`](../docs/evidence/2026-11-29-local) (protocol test, 62 of 62 checks; a real Claude Code session called each server and answered from the result).
+Built, merged and **deployed on 2026-11-29** (search#5, maps#3 and #8, jobs#51). Live evidence: [`docs/evidence/2026-11-29-live`](../docs/evidence/2026-11-29-live): protocol test 62 of 62 on the production URLs, and a real Claude Code session called each server and answered from the result.
 
-Before submitting each one: merge its PR, deploy (the maintainer's call), then run `flisk-test-mcp --servers <name>` and `flisk-try-mcp` against the live URL. Submit only when both pass.
+The live test found one bug the local tests could not: the maps Worker could not call search.flisk.si by its public URL (both Workers are on the flisk.si zone), so place-name lookups failed. Fixed in maps#8 with a `SEARCH` service binding.
+
+Submit order: each draft is filled by an agent; a person ticks the compliance boxes and presses Submit.
 
 | Display name | Slug (permanent) | Server | PR | Read-only |
 | --- | --- | --- | --- | --- |

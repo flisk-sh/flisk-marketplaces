@@ -26,7 +26,7 @@ Checked 2026-11-29 on the live hosts: `search.flisk.si/mcp` and `maps.flisk.si/m
 
 ## Status on 2026-11-29
 
-search, maps and jobs: endpoints built, CI green, protocol test 62 of 62 and a real Claude Code session pass on local servers ([evidence](evidence/2026-11-29-local)). Listing copy is ready in [`claude-directory/README.md`](../claude-directory/README.md#next-search-maps-jobs-ready-to-submit-after-deploy). Waiting on: merge, deploy (Cloudflare quota), live re-test, then the maintainer's Submit.
+search, maps and jobs: endpoints merged and deployed; protocol test 62 of 62 and a real Claude Code session pass on the production URLs ([evidence](evidence/2026-11-29-live)). Listing copy is in [`claude-directory/README.md`](../claude-directory/README.md#next-search-maps-jobs-ready-to-submit-after-deploy). Waiting on: the maintainer's Submit on each listing.
 
 ## Hold
 
