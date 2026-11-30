@@ -72,7 +72,7 @@ The Zachman matrix below uses the usual six questions as columns (What, How, Whe
 | Claude directory: connector | Published, prompts listed | Draft, step 8 of 10 | Published, icon edit in review | Published, icon edit in review | **Not added** (blocked by the 406) | n/a | n/a |
 | Claude directory: plugin | n/a | Validated, waiting for terms | Scan passed, publish needs the user | Scan passed, publish needs the user | n/a | In review | n/a |
 | Claude Code plugin marketplace | n/a | via plugin | via plugin | via plugin | n/a | `flisk-sh/flisk` marketplace | n/a |
-| Toolradar | Being checked (submitted 2026-10-31) | Being checked (submitted 2026-10-31) | Being checked (submitted 2026-10-31) | Being checked (submitted 2026-10-31) | Not submitted | Live (2026-10-25) | Live (2026-10-25) |
+| Toolradar | Closed as a duplicate (covered by the Flisk CLI listing, 2026-11-30) | Live (`pages`) | Live (`citable-1`) | Live (`readme-score`) | Not submitted | Live (2026-10-25) | Live (2026-10-25) |
 | Official MCP Registry | n/a | not listed | not listed | not listed | not listed | Listed `io.github.flisk-sh/flisk` | n/a |
 | Glama | n/a | not listed | not listed | not listed | not listed | Listed | n/a |
 | Apify Store | n/a | n/a | n/a | n/a | n/a | n/a | n/a (Actors: App Starter, App Checker live) |
@@ -91,7 +91,7 @@ The Zachman matrix below uses the usual six questions as columns (What, How, Whe
 | 3 | Helpdock prompts | Users need the common phrasings ("how do I", "docs for", pasted errors) | Maintainer after #5 |
 | 4 | Tick and Submit: Build Me an App (self-test + policy), Put My Page Online, Pages plugin | Listings cannot go to review without it | User (legal confirmations) |
 | 5 | Publish: AI Search Checker and README Checker plugins | Scans passed; they wait for the publish click | User |
-| 6 | Toolradar confirmation for Pages and Citable | "Being checked" until the domain is confirmed | User (domain email or claim) |
+| 6 | Toolradar: README Diagram and Gardener not approved (2026-11-29) | No change to make; resubmit only if the product changes | User |
 | 7 | Icons on the two published connectors | Letters show until Anthropic approves the pending edits | Anthropic (email sent 2026-10-31) |
 | 8 | npm for README Score and Pages | The CLIs cannot be installed from npm | User (npm web sign-in) |
 | 9 | GitHub Actions Marketplace for Pages, Citable, README Score | Listing as Actions | Maintainer (release with the Marketplace box) |
@@ -107,7 +107,7 @@ The Zachman matrix below uses the usual six questions as columns (What, How, Whe
 | Claude Code | `claude mcp add --transport http …` or the plugin marketplace | Works |
 | Gemini CLI, Cursor, Codex | Config snippets in `INSTALL.md` | Written from memory; check each client |
 | ChatGPT | Developer mode connector | Not verified |
-| Toolradar readers | Product pages | Pending review |
+| Toolradar readers | Product pages | Live for five products; two not approved |
 | Apify Store | Search, then run the Actor | Live; not in search results yet |
 | npm | `npx @flisk-sh/flisk` | Works |
 | GitHub Actions | `uses: flisk-sh/<app>@v1` | Works from the tag; not in Marketplace |

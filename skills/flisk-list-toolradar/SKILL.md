@@ -26,3 +26,5 @@ Every MCP server ships prompts as well as tools. Before any listing or submissio
 3. Prompts are read-only text the client shows to the user; they don't call anything themselves. Say so in the reviewer notes.
 
 Toolradar has no prompt field: put the prompt names in the description ("Ready-made prompts: ...").
+
+10. Read `toolradar.com/company/submissions` before acting. "Already on Toolradar" usually means one of our own live listings covers the product (check `get_my_listing` first): do not claim or resubmit. "Not approved" for "listing criteria for software products" is an editorial decision with nothing to fix: do not resubmit unchanged (2026-11-30: README Diagram, Gardener).

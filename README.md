@@ -115,7 +115,7 @@ Checked 2026-11-08. ✅ [live](#-distribution-board) · ⏳ [in review or queued
 
 | Channel | [Build Me an App](https://build.flisk.si/) | [Put My Page Online](https://pages.flisk.si) | [Get My Site Found by AI](https://citable.flisk.si) | [Improve My README](https://readme.flisk.si) | [Flisk CLI](https://flisk.sh) |
 | --- | :---: | :---: | :---: | :---: | :---: |
-| [🧰 **Toolbox** (Toolradar)](https://toolradar.com/company/submissions) | [⬜](https://toolradar.com/company/submissions) | [✅](https://toolradar.com/tools/pages) | [✅](https://toolradar.com/tools/citable-1) | [✅](https://toolradar.com/tools/readme-score) | [✅](https://toolradar.com/tools/flisk-cli) |
+| [🧰 **Toolbox** (Toolradar)](https://toolradar.com/company/submissions) | [⛔](https://toolradar.com/company/submissions) | [✅](https://toolradar.com/tools/pages) | [✅](https://toolradar.com/tools/citable-1) | [✅](https://toolradar.com/tools/readme-score) | [✅](https://toolradar.com/tools/flisk-cli) |
 | [🚀 **Product Hunt**](https://www.producthunt.com/products/citable-3) | [⬜](https://www.producthunt.com/) | [⬜](https://www.producthunt.com/) | [✅](https://www.producthunt.com/products/citable-3) | [⬜](https://www.producthunt.com/) | [✅](https://www.producthunt.com/posts/1289517) |
 | [🧩 **Claude directory** (connector)](https://claude.ai/directory/manage) | [✅](https://claude.ai/directory/flisk-app-builder) | [⬜](claude-directory/README.md) | [✅](https://claude.ai/directory/ai-search-checker) | [✅](https://claude.ai/directory/readme-checker) | — |
 | [🧩 **Claude directory** (plugin)](https://claude.ai/directory/manage) | — | [⬜](claude-directory/README.md) | [⏳](https://github.com/flisk-sh/citable/tree/main/plugins/ai-search-checker) | [⏳](https://github.com/flisk-sh/readme-score/tree/main/plugins/readme-checker) | [⏳](https://claude.ai/directory/manage/plugins/439072ff-01ae-42bd-8b0f-bc00acbd7d25) |
@@ -147,7 +147,7 @@ Checked 2026-11-08. ✅ [live](#-distribution-board) · ⏳ [in review or queued
 <table>
 <tr>
 <td width="50%"><a href="https://claude.ai/directory/flisk-app-builder"><img src="docs/evidence/claude-directory-build-me-an-app.jpg" alt="Build Me an App in the Claude directory"></a><br><sub><b><a href="https://claude.ai/directory/flisk-app-builder">Claude directory</a>:</b> Build Me an App, published, with its prompts.</sub></td>
-<td width="50%"><a href="https://toolradar.com/company/submissions"><img src="docs/evidence/toolradar-submissions.jpg" alt="Toolradar submissions"></a><br><sub><b><a href="https://toolradar.com/company/submissions">Toolbox (Toolradar)</a>:</b> four submissions being checked, 2026-10-31.</sub></td>
+<td width="50%"><a href="https://toolradar.com/company/submissions"><img src="docs/evidence/toolradar-submissions.jpg" alt="Toolradar submissions"></a><br><sub><b><a href="https://toolradar.com/company/submissions">Toolbox (Toolradar)</a>:</b> live: Flisk CLI, Flisk demos, Pages, Citable, README Score. Not approved 2026-11-29: README Diagram, Gardener. Build Me an App closed as a duplicate (covered by Flisk CLI). Read 2026-11-30.</sub></td>
 </tr>
 <tr>
 <td width="50%"><a href="https://claude.ai/directory/manage"><img src="docs/evidence/claude-directory-submissions.png" alt="Claude directory queue"></a><br><sub><b><a href="https://claude.ai/directory/manage">Claude directory</a>:</b> the plugin and connector queue, 2026-10-31.</sub></td>
