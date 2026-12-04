@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a problem with flisk-marketplaces
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Marketplace URL and version
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Listing, search term, or integration involved
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (remove secrets and personal data)
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
