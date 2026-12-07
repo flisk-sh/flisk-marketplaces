@@ -58,18 +58,18 @@ Submit order: each draft is filled by an agent; a person ticks the compliance bo
 - **Icon:** `https://jobs.flisk.si/icon-512.png`
 - **Checked live 2026-11-29 after the deploy:** the board answers 200 and a real Claude Code session listed its open jobs. The earlier HTTP 500 was the Cloudflare daily limit.
 
-## Four small checkers (listing text drafted, nothing submitted)
+## Four small checkers
 
-State on **2026-12-07**. Only Link Preview Check is deployed. Do not submit the other three: their hosts are not published. All four repositories are private, so a listing must not link to them.
+State on **2026-12-07**, read from the submissions page. All four are deployed, their repositories are public, and each serves `/icon-512.png` and `/privacy`. None has MCP prompts.
 
-Before any of them is submitted: add MCP prompts (`prompts/list` answers "Method not found" on Link Preview Check, and the code of the other three has none), serve `/icon-512.png` (404 on Link Preview Check; the other three repositories have no such file), and publish a privacy page.
+In the data-handling step, Link Preview Check and Email Domain Score were declared as calling our own API. Still Supported and Real Package were declared as proxying a third-party API, with a note that endoflife.date, GitHub, npm, PyPI and pypistats are public services and not partners.
 
-| Display name | Proposed slug (permanent once submitted) | Server | State | Read-only |
+| Display name | Slug | Server | State | Read-only |
 | --- | --- | --- | --- | --- |
-| Link Preview Check | `link-preview` | `https://link-preview.flisk.si/mcp` | Live, not submitted | Yes |
-| Still Supported | `eol-check` | `eol-check.flisk.si` (not published) | Built, not deployed | Yes |
-| Email Domain Score | `mail-score` | `mail-score.flisk.si` (not published) | Built, not deployed | Yes |
-| Real Package | `real-package` | `real-package.flisk.si` (not published) | Built, not deployed | Yes |
+| Link Preview Check | `link-preview-check` | `https://link-preview.flisk.si/mcp` | Published | Yes |
+| Still Supported | `eol-check` | `https://eol-check.flisk.si/mcp` | In review | Yes |
+| Email Domain Score | `email-domain-score` | `https://mail-score.flisk.si/mcp` | In review | Yes |
+| Real Package | `real-package` | `https://real-package.flisk.si/mcp` | In review | Yes |
 
 ### Link Preview Check
 

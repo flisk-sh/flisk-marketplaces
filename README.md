@@ -91,16 +91,16 @@ These are ideas, not services. There is no clickable `/mcp` URL until a host res
 </details>
 
 <details>
-<summary><b>🧰 Four small checkers</b> (one live, three built and not deployed; checked 2026-12-07)</summary>
+<summary><b>🧰 Four small checkers</b> (all live; checked 2026-12-07)</summary>
 
-Free, read-only, no account, no API key. None of the four has MCP prompts, and none is in a directory yet. Listing text: [Claude directory notes](claude-directory/README.md).
+Free, read-only, no account, no API key. None of the four has MCP prompts. Claude directory on 2026-12-07: Link Preview Check is published, the other three are in review. Details: [Claude directory notes](claude-directory/README.md).
 
 | Product | Server | Tools | State |
 | --- | --- | --- | --- |
-| **Link Preview Check** | [`link-preview.flisk.si/mcp`](https://link-preview.flisk.si/mcp) | `check_link_preview` | Live |
-| **Still Supported** | `eol-check.flisk.si` (not published) | `check_eol`, `eol_dates` | Built, not deployed |
-| **Email Domain Score** | `mail-score.flisk.si` (not published) | `check_email_domain` | Built, not deployed |
-| **Real Package** | `real-package.flisk.si` (not published) | `check_packages` | Built, not deployed |
+| **Link Preview Check** | [`link-preview.flisk.si/mcp`](https://link-preview.flisk.si/mcp) | `check_link_preview` | Live, in the Claude directory |
+| **Still Supported** | [`eol-check.flisk.si/mcp`](https://eol-check.flisk.si/mcp) | `check_eol`, `eol_dates` | Live, directory review |
+| **Email Domain Score** | [`mail-score.flisk.si/mcp`](https://mail-score.flisk.si/mcp) | `check_email_domain` | Live, directory review |
+| **Real Package** | [`real-package.flisk.si/mcp`](https://real-package.flisk.si/mcp) | `check_packages` | Live, directory review |
 
 </details>
 

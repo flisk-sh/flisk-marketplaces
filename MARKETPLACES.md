@@ -4,7 +4,7 @@ Re-checked 2026-11-08 (each row says when it was last checked). "Verified" means
 
 Next connectors to list or build: [docs/connector-shortlist.md](docs/connector-shortlist.md).
 
-Link Preview Check (live), Still Supported, Email Domain Score and Real Package (built, not deployed) are not submitted anywhere yet, as of 2026-12-07. Listing text: [claude-directory/README.md](claude-directory/README.md#four-small-checkers-listing-text-drafted-nothing-submitted).
+The four small checkers were submitted to the Claude directory on 2026-12-07 and nowhere else: Link Preview Check is published; Still Supported, Email Domain Score and Real Package are in review. Listing text: [claude-directory/README.md](claude-directory/README.md#four-small-checkers).
 
 | # | Marketplace | What goes there | Status | Next step |
 | --- | --- | --- | --- | --- |
