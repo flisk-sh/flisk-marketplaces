@@ -27,6 +27,15 @@ The Zachman matrix below uses the usual six questions as columns (What, How, Whe
 | Flisk docs (Helpdock, a help center, not an app builder) | `https://helpdock.flisk.sh/mcp` | `search_docs`, `ask_help_center` | none yet (planned: `ask_the_docs`, `find_docs_for`, `how_do_i`, `fix_this_error`) | **Fail**: 406 for a JSON-only client until its fix ships |
 | Flisk CLI (local, stdio) | `flisk mcp` (plugin `flisk-claude`) | Flisk CLI tools (see the plugin) | see the plugin | Plugin check pass |
 
+Four more, checked 2026-12-07. Free, no account, no key, Cloudflare Workers on the free plan. Their repositories are private. None has MCP prompts.
+
+| Product | Server URL | Tools | Prompts | Live check |
+| --- | --- | --- | --- | --- |
+| Link Preview Check | `https://link-preview.flisk.si/mcp` | `check_link_preview` | none | Pass on 2026-12-07: `initialize`, `tools/list`, one tool call |
+| Still Supported | `eol-check.flisk.si` (not published) | `check_eol`, `eol_dates` | none | Not deployed |
+| Email Domain Score | `mail-score.flisk.si` (not published) | `check_email_domain` | none | Not deployed |
+| Real Package | `real-package.flisk.si` (not published) | `check_packages` | none | Not deployed |
+
 ### 2b. Plugins (folders in GitHub repos)
 
 | Plugin | Repo and path | Skills | MCP config | State |
@@ -82,6 +91,8 @@ The Zachman matrix below uses the usual six questions as columns (What, How, Whe
 | Smithery, mcp.so, Cursor Directory | not done (need login) | not done | not done | not done | not done | not done | n/a |
 | Awesome lists | awesome-mcp-servers, awesome-vibe-coding, awesome-ai-coding-tools: PRs open (flisk CLI) | | | | | | |
 
+Link Preview Check, Still Supported, Email Domain Score and Real Package (2026-12-07): not submitted to any marketplace. See [the listing text](claude-directory/README.md).
+
 ## 4. What is missing (and who does it)
 
 | # | Gap | Why it matters | Who |
@@ -98,6 +109,8 @@ The Zachman matrix below uses the usual six questions as columns (What, How, Whe
 | 10 | Smithery, mcp.so, Cursor Directory | Extra reach | User (login) |
 | 11 | OpenAI platform | Needs the ID check, a domain token per server, terms and a demo video | User, later |
 | 12 | Demo video and real terms | OpenAI requires both; a draft terms file exists | User |
+| 13 | Deploy Still Supported, Email Domain Score and Real Package | Built but no one can use them | Maintainer |
+| 14 | Prompts, `/icon-512.png` and a privacy page for the four small checkers | Our directory rules ask for prompts and the server's own icon | Maintainer |
 
 ## 5. Ways a user reaches us
 

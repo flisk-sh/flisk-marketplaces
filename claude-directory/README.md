@@ -58,6 +58,55 @@ Submit order: each draft is filled by an agent; a person ticks the compliance bo
 - **Icon:** `https://jobs.flisk.si/icon-512.png`
 - **Checked live 2026-11-29 after the deploy:** the board answers 200 and a real Claude Code session listed its open jobs. The earlier HTTP 500 was the Cloudflare daily limit.
 
+## Four small checkers (listing text drafted, nothing submitted)
+
+State on **2026-12-07**. Only Link Preview Check is deployed. Do not submit the other three: their hosts are not published. All four repositories are private, so a listing must not link to them.
+
+Before any of them is submitted: add MCP prompts (`prompts/list` answers "Method not found" on Link Preview Check, and the code of the other three has none), serve `/icon-512.png` (404 on Link Preview Check; the other three repositories have no such file), and publish a privacy page.
+
+| Display name | Proposed slug (permanent once submitted) | Server | State | Read-only |
+| --- | --- | --- | --- | --- |
+| Link Preview Check | `link-preview` | `https://link-preview.flisk.si/mcp` | Live, not submitted | Yes |
+| Still Supported | `eol-check` | `eol-check.flisk.si` (not published) | Built, not deployed | Yes |
+| Email Domain Score | `mail-score` | `mail-score.flisk.si` (not published) | Built, not deployed | Yes |
+| Real Package | `real-package` | `real-package.flisk.si` (not published) | Built, not deployed | Yes |
+
+### Link Preview Check
+
+- **One line:** Why a shared link looks broken on Slack, X, LinkedIn, WhatsApp and more. Free, no account.
+- **Long description:** Check how a public page will look when someone shares it. The server reads the page's `<head>` and the first bytes of its preview image, without running JavaScript, and returns the preview fields, a score from 0 to 100, the problems for Slack, X, LinkedIn, Facebook, WhatsApp, Discord and iMessage, and the meta tags to paste. It cannot see private or logged-in pages, or what an app has already cached.
+- **Tools:** `check_link_preview` (url, fresh?). Read-only.
+- **Prompts:** none yet.
+- **Example prompts:** "Why does the link to example.com/pricing have no image in Slack?" · "Check the link preview of https://github.com before I post it on LinkedIn." · "I changed the Open Graph tags. Check again."
+- **Data handling:** no account, no key; a result is cached for 10 minutes and nothing else is stored. Authentication: none.
+
+### Still Supported
+
+- **One line:** Which of a project's runtimes and base images are past or near end of life. Free, no account.
+- **Long description:** Give a public GitHub repository, or the content of files such as Dockerfile, package.json, .nvmrc, .python-version, go.mod and workflow files. The server returns each declared version as end of life, ending soon, supported or unknown, with dates from endoflife.date, a score and a fix for each miss. For a repository it tries a fixed list of file paths. It reads declared versions, not what is deployed, and does not look for vulnerabilities.
+- **Tools:** `check_eol` (exactly one of repo_url or files; at most 20 files), `eol_dates` (product). Read-only.
+- **Prompts:** none yet.
+- **Example prompts:** "Is anything in https://github.com/expressjs/express past end of life?" · "Check this Dockerfile and package.json for unsupported versions." · "When does Python 3.10 reach end of life?"
+- **Data handling:** no account, no key; end-of-life data is cached for 24 hours and repository reports for 1 hour; pasted files are not cached. Authentication: none.
+
+### Email Domain Score
+
+- **One line:** Check a domain's MX, SPF, DKIM, DMARC, MTA-STS and TLS-RPT, with the records to add. Free.
+- **Long description:** Find out why mail from a domain goes to spam or whether someone else can send as it. The server reads public DNS records and the MTA-STS policy file and returns a score from 0 to 100 and the exact records to add. DKIM keys are found only under selector names that are tried, so give the selector when you know it. It sends no mail and cannot tell where a message lands.
+- **Tools:** `check_email_domain` (domain, dkim_selector?, fresh?). Read-only.
+- **Prompts:** none yet.
+- **Example prompts:** "Why does mail from example.com go to spam?" · "Can anyone send mail pretending to be example.com?" · "Check DKIM for example.com with selector s2048."
+- **Data handling:** no account, no key; a result is cached for 10 minutes. Authentication: none.
+
+### Real Package
+
+- **One line:** Check npm and PyPI names before installing: existence, age, deprecation, install scripts.
+- **Long description:** Check up to 15 package names from npm or PyPI before adding them. The server reads public registry metadata and returns, for each name, whether it exists, its age and latest release, deprecation, weekly downloads where available, install scripts, a hint when the name is close to a popular one, and a score from 0 to 100 with fixes. It does not read the code or look up vulnerabilities, and "unknown" never means "does not exist".
+- **Tools:** `check_packages` (ecosystem `npm` or `pypi`, names). Read-only.
+- **Prompts:** none yet.
+- **Example prompts:** "Check that every dependency you just added is real." · "Is the npm package `request` still maintained?" · "Before I pip install these, check them: requests, beautifulsoup4, reqests."
+- **Data handling:** no account, no key; a complete result is cached for 10 minutes. Authentication: none.
+
 ## Plugins (a folder in a GitHub repo)
 
 | Plugin | Repo and path | State on 2026-11-08 |

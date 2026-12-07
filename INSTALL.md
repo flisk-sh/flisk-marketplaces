@@ -8,6 +8,7 @@ All of these are remote, read-only, keyless (no account, no sign-in). Pick your 
 | Put My Page Online | `https://pages.flisk.si/mcp` | Check a web page, then put it online as a free link |
 | Get My Site Found by AI | `https://citable.flisk.si/mcp` | Check if AI search can find and quote your site |
 | Improve My README | `https://readme.flisk.si/mcp` | Score and improve a README |
+| Link Preview Check | `https://link-preview.flisk.si/mcp` | Why a shared link looks broken, and the meta tags to paste |
 | Flisk docs (Helpdock) | `https://helpdock.flisk.sh/mcp` | Search the Flisk docs |
 
 ## Claude (web, desktop, mobile)
@@ -21,6 +22,7 @@ claude mcp add --transport http flisk-app-builder https://build.flisk.si/mcp
 claude mcp add --transport http put-my-page-online https://pages.flisk.si/mcp
 claude mcp add --transport http ai-search-checker https://citable.flisk.si/mcp
 claude mcp add --transport http readme-checker https://readme.flisk.si/mcp
+claude mcp add --transport http link-preview https://link-preview.flisk.si/mcp
 ```
 
 Plugins: `/plugin marketplace add flisk-sh/flisk`, then `/plugin install flisk-claude@flisk`.
@@ -67,7 +69,7 @@ Settings → Apps / Connectors → turn on developer mode → add a custom conne
 
 ## Prompts
 
-Each server also offers ready-made prompts (see the table in README.md). After adding a server, look for its prompts in your client's prompt menu. Check them with `prompts/list`.
+Each server also offers ready-made prompts (see the table in README.md). Link Preview Check has none. After adding a server, look for its prompts in your client's prompt menu. Check them with `prompts/list`.
 
 ## Check it works
 
