@@ -4,6 +4,8 @@ Re-checked 2026-11-08 (each row says when it was last checked). "Verified" means
 
 Next connectors to list or build: [docs/connector-shortlist.md](docs/connector-shortlist.md).
 
+Link Preview Check (live), Still Supported, Email Domain Score and Real Package (built, not deployed) are not submitted anywhere yet, as of 2026-12-07. Listing text: [claude-directory/README.md](claude-directory/README.md#four-small-checkers-listing-text-drafted-nothing-submitted).
+
 | # | Marketplace | What goes there | Status | Next step |
 | --- | --- | --- | --- | --- |
 | 1 | [Apify Store](https://apify.com/store) | 2 Actors: [`flisk/flisk-app-starter`](https://apify.com/flisk/flisk-app-starter), [`flisk/flisk-stack-scanner`](https://apify.com/flisk/flisk-stack-scanner) | **Published** 2026-10-29; both public pages answered 200 on 2026-11-08; icons and SEO fields set; `e2e/apify.sh` passed on 2026-10-29 | **Not found by search** (checked 2026-11-08): the store API counts 2 Actors for the owner `flisk` but returns neither (`total: 2`, `items: []`), and a search for the exact title counts 1 and returns 0. So they are indexed and then filtered out. It is not categories: the Console says they are auto-assigned (Developer tools, Developer & tech), and every publishing check that shows one has passed. Cause unknown; ask Apify support |
