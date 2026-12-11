@@ -10,8 +10,8 @@ const REPO = fileURLToPath(new URL('..', import.meta.url));
 // A service can be paused on purpose. Keep the expiry short: after it, the 503 is a failure again.
 const TEMPORARY_OUTAGES = {
   'helpdock.flisk.si': {
-    until: '2026-12-01T00:00:00.000Z',
-    reason: 'Helpdock is paused until 2026-12-01 (Retry-After on the live 503).',
+    until: '2027-01-01T00:00:00.000Z',
+    reason: 'Helpdock is paused until 2027-01-01 (Retry-After on the live 503).',
   },
 };
 
@@ -37,24 +37,81 @@ export function temporaryOutage(url, now = new Date()) {
   return outage && now.getTime() < Date.parse(outage.until) ? outage : null;
 }
 
-// One URL, one verdict. HEAD is cheaper; a server that refuses it falls back to GET.
-export async function checkUrl(url, fetchImpl = fetch) {
-  const paused = temporaryOutage(url);
-  if (paused) return { url, status: 503, ok: true, note: paused.reason };
+const initialize = {
+  headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+  body: JSON.stringify({
+    jsonrpc: '2.0', id: 1, method: 'initialize',
+    params: {
+      protocolVersion: '2025-03-26', capabilities: {},
+      clientInfo: { name: 'flisk-readme-links', version: '1' },
+    },
+  }),
+};
+
+async function initialized(response) {
+  const isReply = (message) => message?.jsonrpc === '2.0' && message.id === 1
+    && typeof message.result?.protocolVersion === 'string' && typeof message.result?.serverInfo?.name === 'string';
+  const type = response.headers.get('content-type')?.split(';')[0].trim();
+  if (type === 'application/json') return isReply(await response.json());
+  if (type !== 'text/event-stream' || !response.body) return false;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  const newline = /\r\n|\r|\n/;
+  let buffer = '';
+  let data = [];
+  let skipLF = false;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      const chunk = decoder.decode(value, { stream: !done });
+      if (chunk) {
+        buffer += skipLF ? chunk.replace(/^\n/, '') : chunk;
+        skipLF = false;
+      }
+      let ending;
+      while ((ending = newline.exec(buffer))) {
+        const line = buffer.slice(0, ending.index);
+        buffer = buffer.slice(ending.index + ending[0].length);
+        // A trailing CR ends the line now; swallow an LF in the next chunk.
+        skipLF = ending[0] === '\r' && buffer.length === 0;
+        if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+        if (line !== '') continue;
+        if (data.length && [JSON.parse(data.join('\n'))].flat().some(isReply)) return true;
+        data = [];
+      }
+      if (done) return false;
+    }
+  } finally {
+    // The server may keep the stream open after the matching reply.
+    void reader.cancel().catch(() => {});
+  }
+}
+
+// Browser links get a cheap HEAD and then GET. MCP links must answer the client's initial JSON-RPC request.
+export async function checkUrl(url, fetchImpl = fetch, now = new Date()) {
+  const target = new URL(url);
+  const mcp = target.hostname !== 'github.com' && /^\/mcp\/?$/.test(target.pathname);
+  const paused = temporaryOutage(url, now);
   let response;
-  // Some Workers answer HEAD with 404 even though GET works, and MCP endpoints answer both with 405 because they
-  // only take POST. Neither means the link is dead.
-  for (const method of ['HEAD', 'GET']) {
+  for (const method of (mcp ? ['POST'] : ['HEAD', 'GET'])) {
     try {
-      response = await fetchImpl(url, { method, redirect: 'follow', signal: AbortSignal.timeout(12_000) });
+      response = await fetchImpl(url, {
+        method, redirect: 'follow', signal: AbortSignal.timeout(12_000), ...(mcp ? initialize : {}),
+      });
     } catch (error) {
       return { url, status: 0, ok: false, note: error.message };
     }
     if (response.status < 400) break;
   }
-  const ok = response.status < 400 || response.status === 405 || response.status === 501;
-  const note = ok && response.status >= 400 ? 'reachable; this endpoint only takes POST' : ok ? '' : `HTTP ${response.status}`;
-  return { url, status: response.status, ok, note };
+
+  const status = response.status;
+  if (status === 503 && paused && Date.parse(response.headers.get('retry-after')) === Date.parse(paused.until)) {
+    return { url, status, ok: true, note: paused.reason };
+  }
+  if (status >= 400) return { url, status, ok: false, note: `HTTP ${status}` };
+  if (!mcp) return { url, status, ok: true, note: '' };
+  const ok = await initialized(response).catch(() => false);
+  return { url, status, ok, note: ok ? 'MCP initialize answered' : 'invalid MCP initialize response' };
 }
 
 export async function main(argv = process.argv.slice(2)) {
