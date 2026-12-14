@@ -16,7 +16,7 @@ Made for apps built with [Flisk](https://flisk.sh), which runs your whole app on
 
 | Field | Needed | Example |
 | --- | --- | --- |
-| `repoUrl` | yes | `https://github.com/flisk-sh/flisk` |
+| `repoUrl` | yes | `https://github.com/flisk-sh/flisk-cli` |
 | `branch` | no | `main` |
 | `subdir` | no | `examples/flisk-example` |
 
