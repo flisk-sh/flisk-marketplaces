@@ -6,7 +6,7 @@
     "repoUrl": {
       "title": "GitHub link",
       "type": "string",
-      "description": "Link to a public GitHub app, e.g. https://github.com/flisk-sh/flisk",
+      "description": "Link to a public GitHub app, e.g. https://github.com/flisk-sh/flisk-cli",
       "editor": "textfield",
       "prefill": "https://github.com/flisk-sh/flisk-example",
       "default": "https://github.com/flisk-sh/flisk-example"
