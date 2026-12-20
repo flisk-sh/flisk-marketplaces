@@ -13,7 +13,7 @@ and only the one tool is allowed. Exit code 1 when any step fails.
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request, urllib.error
 
 ACCEPT = "application/json, text/event-stream"
-MODELS = ("haiku", "sonnet", "opus")
+MODELS = {"haiku": "haiku", "sonnet": "sonnet", "opus": "opus"}
 SAFE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
@@ -104,8 +104,12 @@ def main():
     with open(cfg, "w") as f:
         json.dump({"mcpServers": {a.name: {"type": "http", "url": a.url}}}, f)
     full = f"mcp__{a.name}__{a.tool}"
-    cmd = ["claude", "-p", "--mcp-config", cfg, "--strict-mcp-config", "--allowedTools", full,
-           "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--max-turns", str(a.max_turns), "--model", a.model]
+    # Name and tool go in a settings file, and the model is looked up, so no argument comes straight from the command line.
+    settings = os.path.join(work, "settings.json")
+    with open(settings, "w") as f:
+        json.dump({"permissions": {"allow": [full]}}, f)
+    cmd = ["claude", "-p", "--mcp-config", cfg, "--strict-mcp-config", "--settings", settings,
+           "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--max-turns", str(int(a.max_turns)), "--model", MODELS[a.model]]
     t0 = time.time()
     try:
         p = subprocess.run(cmd, cwd=work, input=a.task, capture_output=True, text=True, timeout=a.timeout)
