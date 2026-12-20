@@ -15,7 +15,7 @@
     "Interactive"
   ],
   "websiteURL": "https://flisk.sh",
-  "supportURL": "https://github.com/flisk-sh/flisk/issues",
+  "supportURL": "https://github.com/flisk-sh/flisk-cli/issues",
   "privacyPolicyURL": "https://mcp.flisk.sh/",
   "termsOfServiceURL": "https://github.com/flisk-sh/flisk-marketplaces/blob/main/openai/TERMS.md",
   "logo": "./assets/logo.png",

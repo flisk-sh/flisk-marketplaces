@@ -5,7 +5,7 @@
 **Five apps a batch. One board. Every channel.**
 Free · no account · no API key · nothing stored
 
-[🔧 Install the servers](INSTALL.md) · [🧭 Full framework](FRAMEWORK.md) · [📜 Marketplace rules](MARKETPLACES.md) · [🧩 Skills](skills) · [🏭 App factory](https://github.com/flisk-sh/flisk/tree/main/workers/app-builder-mcp)
+[🔧 Install the servers](INSTALL.md) · [🧭 Full framework](FRAMEWORK.md) · [📜 Marketplace rules](MARKETPLACES.md) · [🧩 Skills](skills) · [🏭 App factory](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp)
 
 </div>
 
@@ -17,10 +17,10 @@ Columns are the six questions. Rows are the six stages, from idea to proof. Ever
 
 | Stage | ❓ [**What**](FRAMEWORK.md#1-the-zachman-matrix) | 🛠 [**How**](FRAMEWORK.md#2-products-tools-prompts-and-servers) | 📍 [**Where**](https://flisk.sh) | 👥 [**Who**](https://claude.com/docs/directory/publish) | ⏱ [**When**](FRAMEWORK.md#3-where-each-product-is-listed) | 💡 [**Why**](https://flisk.sh) |
 | --- | --- | --- | --- | --- | --- | --- |
-| [**1 · Idea**](FRAMEWORK.md) | [7 products](#-our-apps) | [One command runs a whole app](https://flisk.sh) | [Your computer](https://github.com/flisk-sh/flisk) | [Developers + their AI](INSTALL.md) | [Launch 2026-10-31](https://www.producthunt.com/products/citable-3) | [A running app, no account](https://flisk.sh) |
+| [**1 · Idea**](FRAMEWORK.md) | [7 products](#-our-apps) | [One command runs a whole app](https://flisk.sh) | [Your computer](https://github.com/flisk-sh/flisk-cli) | [Developers + their AI](INSTALL.md) | [Launch 2026-10-31](https://www.producthunt.com/products/citable-3) | [A running app, no account](https://flisk.sh) |
 | [**2 · Promise**](MARKETPLACES.md) | [Free, read-only, keyless](https://build.flisk.si/) | [Plan, check, score](https://pages.flisk.si) | [`*.flisk.si`, `*.flisk.sh`](https://citable.flisk.si) | [The company](https://flisk.sh) | [Per listing](#-distribution-board) | [Trust: nothing stored](https://build.flisk.si/) |
-| [**3 · Shape**](INSTALL.md) | [Tools and prompts](#-our-apps) | [Streamable HTTP MCP](https://build.flisk.si/mcp) | [`/mcp` on each host](https://build.flisk.si/mcp) | [Claude, Codex, Gemini](INSTALL.md) | [Versioned](https://github.com/flisk-sh/flisk) | [Names people type](#-our-apps) |
-| [**4 · Ship**](https://github.com/flisk-sh/pages) | [5 servers, 5 plugins, CLI](https://www.npmjs.com/package/@flisk-sh/flisk) | [Cloudflare Workers, Render](https://github.com/flisk-sh/citable) | [Cloudflare, Render, GitHub](https://github.com/flisk-sh/readme-score) | [Maintainers](FRAMEWORK.md) | [Deploy on merge](https://github.com/flisk-sh/flisk) | [Small, safe services](https://flisk.sh) |
+| [**3 · Shape**](INSTALL.md) | [Tools and prompts](#-our-apps) | [Streamable HTTP MCP](https://build.flisk.si/mcp) | [`/mcp` on each host](https://build.flisk.si/mcp) | [Claude, Codex, Gemini](INSTALL.md) | [Versioned](https://github.com/flisk-sh/flisk-cli) | [Names people type](#-our-apps) |
+| [**4 · Ship**](https://github.com/flisk-sh/pages) | [5 servers, 5 plugins, CLI](https://www.npmjs.com/package/@flisk-sh/flisk) | [Cloudflare Workers, Render](https://github.com/flisk-sh/citable) | [Cloudflare, Render, GitHub](https://github.com/flisk-sh/readme-score) | [Maintainers](FRAMEWORK.md) | [Deploy on merge](https://github.com/flisk-sh/flisk-cli) | [Small, safe services](https://flisk.sh) |
 | [**5 · Listed**](claude-directory/README.md) | [Directories and stores](#-distribution-board) | [Forms, scans, reviews](toolradar/README.md) | [Claude, Toolbox, Glama, PH](https://claude.ai/directory/manage) | [Reviewers](https://claude.com/docs/directory/publish) | [24 h to 10 business days](toolradar/README.md) | [Their trust rules](MARKETPLACES.md) |
 | [**6 · Proof**](skills/flisk-test-mcp/evidence/2026-10-31/summary.md) | [91 checks pass, 2 known](skills/flisk-test-mcp/evidence/2026-10-31/summary.md) | [`flisk-test-mcp`](skills/flisk-test-mcp) | [Evidence folder](skills/flisk-test-mcp/evidence/2026-10-31) | [Real users](INSTALL.md) | [Each run](skills/flisk-test-mcp/evidence/2026-10-31) | [Shows what to fix next](skills/flisk-test-mcp/SKILL.md) |
 
@@ -33,7 +33,7 @@ Columns are the six questions. Rows are the six stages, from idea to proof. Ever
 <td width="50%" valign="top">
 
 ### [⚡ Build Me an App](https://build.flisk.si/)
-[Say what you want.](https://build.flisk.si/) Get the parts, and [the exact commands](https://github.com/flisk-sh/flisk/tree/main/workers/app-builder-mcp) to run it.
+[Say what you want.](https://build.flisk.si/) Get the parts, and [the exact commands](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) to run it.
 **MCP:** [`build.flisk.si/mcp`](https://build.flisk.si/mcp) · **Tools:** `plan_app`, `list_app_starters` · **Prompts:** `build_my_app`, `pick_a_starter`
 [Claude listing](https://claude.ai/directory/flisk-app-builder) · [Glama](https://glama.ai/mcp/servers/flisk-sh/flisk)
 
@@ -76,7 +76,7 @@ Ask how to use Flisk in plain words: [`how do I start`, `docs for deploy`, or pa
 </details>
 
 <details>
-<summary><b>🏭 [App factory: five more, one Worker](https://github.com/flisk-sh/flisk/tree/main/workers/app-builder-mcp)</b> (planned, not published: no DNS record for these five hosts, checked 2026-11-19)</summary>
+<summary><b>🏭 [App factory: five more, one Worker](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp)</b> (planned, not published: no DNS record for these five hosts, checked 2026-11-19)</summary>
 
 These are ideas, not services. There is no clickable `/mcp` URL until a host resolves — paste one of these into a client and it will fail. The link above goes to the app-builder worker that is live today.
 
@@ -184,7 +184,7 @@ Checked 2026-11-08. ✅ [live](#-distribution-board) · ⏳ [in review or queued
 | 3 | [Get My Site Found by AI](https://citable.flisk.si) | [5 · Listed](https://www.producthunt.com/products/citable-3) | [Plugin waits for an Anthropic reviewer](claude-directory/README.md) | [Anthropic](https://claude.ai/directory/manage) |
 | 4 | [Improve My README](https://readme.flisk.si) | [5 · Listed](https://readme.flisk.si) | [Plugin waits for an Anthropic reviewer](claude-directory/README.md) · [npm](https://www.npmjs.com/package/@flisk-sh/readme-score) | [Anthropic, then user (npm)](https://claude.ai/directory/manage) |
 | 5 | [Helpdock](https://helpdock.flisk.si) | [4 · Ship](https://github.com/flisk-sh/helpdock) | [Add prompts](https://helpdock.flisk.si/mcp) · [submit to the Claude directory](claude-directory/README.md) | [Maintainer](https://github.com/flisk-sh/helpdock) |
-| 6–10 | [next batch](https://github.com/flisk-sh/flisk/tree/main/workers/app-builder-mcp) | [1 · Idea](https://github.com/flisk-sh/flisk/tree/main/workers/app-builder-mcp) | [Name, promise, four tools](https://github.com/flisk-sh/flisk/tree/main/workers/app-builder-mcp) | [Factory planner](https://github.com/flisk-sh/flisk/tree/main/workers/app-builder-mcp) |
+| 6–10 | [next batch](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) | [1 · Idea](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) | [Name, promise, four tools](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) | [Factory planner](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) |
 
 ### ✅ [The per-app checklist](#-the-per-app-checklist)
 

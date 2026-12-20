@@ -29,14 +29,14 @@ I did not create accounts or sign in for the rows above. #7 still needs payment,
 **Name:** Flisk
 **One line:** Your whole app, running on your computer with one command. An MCP server lets your AI start, check and fix the app.
 **Install:** `npm install -g @flisk-sh/flisk`, then run `flisk mcp` (stdio)
-**Repo:** https://github.com/flisk-sh/flisk
+**Repo:** https://github.com/flisk-sh/flisk-cli
 **Category:** Developer tools
 **Tags:** local development, app builder, docker, ai agents
 
 **awesome-mcp-servers line** (Developer Tools section, after #4 gives the Glama link):
 
 ```
-- [flisk-sh/flisk](https://github.com/flisk-sh/flisk) [![flisk-sh/flisk MCP server](https://glama.ai/mcp/servers/flisk-sh/flisk/badges/score.svg)](https://glama.ai/mcp/servers/flisk-sh/flisk) 📇 🏠 🍎 🪟 🐧 - Runs your whole app (website, API, workers, AI agents, database) on your computer with one command; the MCP server lets an agent create parts, start the app, read status and logs, and fix setup problems.
+- [flisk-sh/flisk](https://github.com/flisk-sh/flisk-cli) [![flisk-sh/flisk MCP server](https://glama.ai/mcp/servers/flisk-sh/flisk/badges/score.svg)](https://glama.ai/mcp/servers/flisk-sh/flisk) 📇 🏠 🍎 🪟 🐧 - Runs your whole app (website, API, workers, AI agents, database) on your computer with one command; the MCP server lets an agent create parts, start the app, read status and logs, and fix setup problems.
 ```
 
 ## Directories that index GitHub by themselves
