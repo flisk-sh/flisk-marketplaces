@@ -41,8 +41,17 @@ test('checkUrl fails on a dead host, accepts a live one and tolerates a POST-onl
   assert.equal((await checkUrl('https://head-only.flisk.si/', fake)).ok, true);
 });
 
+test('a Cloudflare challenge counts as reachable, a plain 403 does not', async () => {
+  const fake = async (url) =>
+    url.includes('challenge')
+      ? new Response(null, { status: 403, headers: { 'cf-mitigated': 'challenge' } })
+      : new Response(null, { status: 403 });
+  assert.equal((await checkUrl('https://challenge.flisk.si/', fake)).ok, true);
+  assert.equal((await checkUrl('https://forbidden.flisk.si/', fake)).ok, false);
+});
+
 test('a paused service is allowed only until its expiry', () => {
-  assert.ok(temporaryOutage('https://helpdock.flisk.si/mcp', new Date('2026-11-19T00:00:00Z')));
-  assert.equal(temporaryOutage('https://helpdock.flisk.si/mcp', new Date('2026-12-02T00:00:00Z')), null);
+  assert.ok(temporaryOutage('https://helpdock.flisk.si/mcp', new Date('2026-12-20T00:00:00Z')));
+  assert.equal(temporaryOutage('https://helpdock.flisk.si/mcp', new Date('2027-01-02T00:00:00Z')), null);
   assert.equal(temporaryOutage('https://build.flisk.si/'), null);
 });

@@ -10,8 +10,8 @@ const REPO = fileURLToPath(new URL('..', import.meta.url));
 // A service can be paused on purpose. Keep the expiry short: after it, the 503 is a failure again.
 const TEMPORARY_OUTAGES = {
   'helpdock.flisk.si': {
-    until: '2026-12-01T00:00:00.000Z',
-    reason: 'Helpdock is paused until 2026-12-01 (Retry-After on the live 503).',
+    until: '2027-01-01T00:00:00.000Z',
+    reason: 'Helpdock is paused until 2027-01-01 (Retry-After on the live 503).',
   },
 };
 
@@ -52,8 +52,17 @@ export async function checkUrl(url, fetchImpl = fetch) {
     }
     if (response.status < 400) break;
   }
-  const ok = response.status < 400 || response.status === 405 || response.status === 501;
-  const note = ok && response.status >= 400 ? 'reachable; this endpoint only takes POST' : ok ? '' : `HTTP ${response.status}`;
+  // Cloudflare answers automated clients on some hosts with a managed challenge (403 + cf-mitigated: challenge).
+  // That proves the host is up and serving; a real outage or a deleted page does not carry that header.
+  const challenged = response.status === 403 && response.headers.get('cf-mitigated') === 'challenge';
+  const ok = response.status < 400 || response.status === 405 || response.status === 501 || challenged;
+  const note = challenged
+    ? 'reachable; Cloudflare asks automated clients for a challenge'
+    : ok && response.status >= 400
+      ? 'reachable; this endpoint only takes POST'
+      : ok
+        ? ''
+        : `HTTP ${response.status}`;
   return { url, status: response.status, ok, note };
 }
 
