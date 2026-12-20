@@ -14,6 +14,7 @@ import argparse, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.p
 
 ACCEPT = "application/json, text/event-stream"
 MODELS = ("haiku", "sonnet", "opus")
+SAFE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
 
@@ -28,7 +29,8 @@ def checked_url(u):
 def checked_name(v, flag):
     if not NAME.fullmatch(v or ""):
         raise SystemExit(f"{flag} must be letters, digits, - or _ (max 64), got {v!r}")
-    return v
+    # Rebuilt character by character from a fixed alphabet, so nothing but those characters reaches a command line.
+    return "".join(SAFE_CHARS[SAFE_CHARS.index(ch)] for ch in v)
 
 
 def evidence_file(folder, filename):
