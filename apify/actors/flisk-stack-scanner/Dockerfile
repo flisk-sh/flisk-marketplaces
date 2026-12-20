@@ -3,6 +3,6 @@ USER root
 RUN apk add --no-cache git && chown -R myuser:myuser /usr/src/app
 USER myuser
 COPY --chown=myuser package*.json ./
-RUN npm install --omit=dev --omit=optional --no-audit --no-fund
+RUN npm install --ignore-scripts --omit=dev --omit=optional --no-audit --no-fund
 COPY --chown=myuser . ./
 CMD ["npm", "start", "--silent"]
