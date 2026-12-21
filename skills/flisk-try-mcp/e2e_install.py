@@ -3,7 +3,7 @@
 
 Standard library only. Usage:
   python3 e2e_install.py --url https://jobs.flisk.si/mcp --name flisk-jobs \
-      --tool list_jobs --task "List the open jobs on the board." [--evidence-dir DIR] [--model haiku]
+      --tool list_jobs --task "List the open jobs on the board." [--evidence-dir DIR] [--model haiku|sonnet|opus]
 
 What it proves that a protocol test cannot: a real client connects, lists the tools, the model picks the
 expected tool, the call succeeds, and the answer uses the result. It never touches your own Claude config:
@@ -13,6 +13,8 @@ and only the one tool is allowed. Exit code 1 when any step fails.
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, time, urllib.parse, urllib.request, urllib.error
 
 ACCEPT = "application/json, text/event-stream"
+MODELS = {"haiku": "haiku", "sonnet": "sonnet", "opus": "opus"}
+SAFE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 
 
@@ -27,19 +29,26 @@ def checked_url(u):
 def checked_name(v, flag):
     if not NAME.fullmatch(v or ""):
         raise SystemExit(f"{flag} must be letters, digits, - or _ (max 64), got {v!r}")
-    return v
+    # Rebuilt character by character from a fixed alphabet, so nothing but those characters reaches a command line.
+    return "".join(SAFE_CHARS[SAFE_CHARS.index(ch)] for ch in v)
 
 
 def evidence_file(folder, filename):
-    """A file directly inside the evidence folder; the name is built only from checked parts."""
+    """A file directly inside the evidence folder, which must lie under the current folder or the temp folder.
+    The name is built only from checked parts; the folder is created only after it passed the check."""
     base = os.path.realpath(folder)
+    roots = [os.path.realpath(os.getcwd()), os.path.realpath(tempfile.gettempdir())]
+    if not any(os.path.commonpath([base, root]) == root for root in roots):
+        raise SystemExit("--evidence-dir must be inside the current folder or the temp folder")
     path = os.path.realpath(os.path.join(base, os.path.basename(filename)))
     if os.path.dirname(path) != base:
         raise SystemExit("evidence path escapes the evidence folder")
+    os.makedirs(base, exist_ok=True)
     return path
 
 
 def rpc(url, method, params=None, id_=1, timeout=20):
+    url = checked_url(url)
     body = json.dumps({"jsonrpc": "2.0", "id": id_, "method": method, **({"params": params} if params else {})}).encode()
     req = urllib.request.Request(url, body, {"content-type": "application/json", "accept": ACCEPT, "user-agent": "flisk-e2e-mcp/1.0"})
     try:
@@ -57,7 +66,7 @@ def main():
     ap.add_argument("--name", required=True, help="the name to install it under, e.g. flisk-jobs")
     ap.add_argument("--tool", required=True, help="the tool the model must call, e.g. list_jobs")
     ap.add_argument("--task", required=True, help="what to ask the model, in plain words")
-    ap.add_argument("--model", default="haiku")
+    ap.add_argument("--model", default="haiku", choices=MODELS)
     ap.add_argument("--max-turns", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--evidence-dir", default=None)
@@ -65,9 +74,8 @@ def main():
     a.url = checked_url(a.url)
     a.name = checked_name(a.name, "--name")
     a.tool = checked_name(a.tool, "--tool")
-    a.model = checked_name(a.model, "--model")
-    if not a.task.strip() or a.task.lstrip().startswith("-"):
-        raise SystemExit("--task must be a plain sentence (not empty, not starting with -)")
+    if not a.task.strip():
+        raise SystemExit("--task must not be empty")
     if not 1 <= a.max_turns <= 10 or not 10 <= a.timeout <= 600:
         raise SystemExit("--max-turns must be 1-10 and --timeout 10-600")
 
@@ -96,11 +104,15 @@ def main():
     with open(cfg, "w") as f:
         json.dump({"mcpServers": {a.name: {"type": "http", "url": a.url}}}, f)
     full = f"mcp__{a.name}__{a.tool}"
-    cmd = ["claude", "-p", a.task, "--mcp-config", cfg, "--strict-mcp-config", "--allowedTools", full,
-           "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--max-turns", str(a.max_turns), "--model", a.model]
+    # Name and tool go in a settings file, and the model is looked up, so no argument comes straight from the command line.
+    settings = os.path.join(work, "settings.json")
+    with open(settings, "w") as f:
+        json.dump({"permissions": {"allow": [full]}}, f)
+    cmd = ["claude", "-p", "--mcp-config", cfg, "--strict-mcp-config", "--settings", settings,
+           "--output-format", "stream-json", "--verbose", "--no-session-persistence", "--max-turns", str(int(a.max_turns)), "--model", MODELS[a.model]]
     t0 = time.time()
     try:
-        p = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=a.timeout)
+        p = subprocess.run(cmd, cwd=work, input=a.task, capture_output=True, text=True, timeout=a.timeout)
         out, err, code = p.stdout, p.stderr, p.returncode
     except subprocess.TimeoutExpired as e:
         out, err, code = (e.stdout or ""), "timeout", -1
@@ -108,7 +120,6 @@ def main():
     secs = round(time.time() - t0, 1)
 
     if a.evidence_dir:
-        os.makedirs(a.evidence_dir, exist_ok=True)
         with open(evidence_file(a.evidence_dir, f"e2e-{a.name}.stream.jsonl"), "w") as f:
             f.write(out)
     events = []
@@ -152,7 +163,6 @@ def finish(a, steps, ok, extra):
     print("\nINSTALL (for a user):  claude mcp add --transport http %s %s" % (a.name, a.url))
     print("RESULT:", "PASS" if ok else "FAIL")
     if a.evidence_dir:
-        os.makedirs(a.evidence_dir, exist_ok=True)
         path = evidence_file(a.evidence_dir, f"e2e-{a.name}.json")
         with open(path, "w") as f:
             json.dump({"url": a.url, "name": a.name, "tool": a.tool, "task": a.task, "when": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "pass": ok, "steps": steps, **(extra or {})}, f, indent=2)
