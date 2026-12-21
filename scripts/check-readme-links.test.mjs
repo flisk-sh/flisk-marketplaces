@@ -118,3 +118,22 @@ test('MCP checks accept a CR-only event without waiting for another chunk', asyn
     clearTimeout(timer);
   }
 });
+
+test('a 429 is retried, then counted as alive: the host answered', async () => {
+  const waits = [];
+  let calls = 0;
+  const limited = async () => { calls++; return new Response(null, { status: 429, headers: { 'retry-after': '3' } }); };
+  const result = await checkUrl('https://build.flisk.si/', limited, new Date(), async (ms) => { waits.push(ms); });
+  assert.equal(result.ok, true);
+  assert.equal(result.status, 429);
+  assert.match(result.note, /rate limited/);
+  assert.deepEqual(waits, [3000, 4000]);
+  assert.equal(calls, 6);
+});
+
+test('a 429 that clears is a normal answer, and a 404 still fails', async () => {
+  let n = 0;
+  const flaky = async () => new Response(null, { status: n++ < 2 ? 429 : 200 });
+  assert.equal((await checkUrl('https://build.flisk.si/', flaky, new Date(), async () => {})).status, 200);
+  assert.equal((await checkUrl('https://dead.flisk.si/', async () => new Response(null, { status: 404 }), new Date(), async () => {})).ok, false);
+});

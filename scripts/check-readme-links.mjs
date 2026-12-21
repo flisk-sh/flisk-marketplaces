@@ -88,23 +88,38 @@ async function initialized(response) {
 }
 
 // Browser links get a cheap HEAD and then GET. MCP links must answer the client's initial JSON-RPC request.
-export async function checkUrl(url, fetchImpl = fetch, now = new Date()) {
+// A 429 means the host answered and is only limiting us (Cloudflare's daily limit on a free plan, or a burst from one runner): the
+// link is not dead. Ask again after the wait it names (at most 15 s, twice), then count it as alive with a note.
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+export const RETRY_AFTER_MAX_MS = 15_000;
+export function retryDelay(response, attempt) {
+  const header = response.headers.get('retry-after');
+  const seconds = /^\d+$/.test(header ?? '') ? Number(header) : 0;
+  return Math.min(RETRY_AFTER_MAX_MS, Math.max(seconds * 1000, 2000 * (attempt + 1)));
+}
+
+export async function checkUrl(url, fetchImpl = fetch, now = new Date(), sleep = wait) {
   const target = new URL(url);
   const mcp = target.hostname !== 'github.com' && /^\/mcp\/?$/.test(target.pathname);
   const paused = temporaryOutage(url, now);
   let response;
-  for (const method of (mcp ? ['POST'] : ['HEAD', 'GET'])) {
-    try {
-      response = await fetchImpl(url, {
-        method, redirect: 'follow', signal: AbortSignal.timeout(12_000), ...(mcp ? initialize : {}),
-      });
-    } catch (error) {
-      return { url, status: 0, ok: false, note: error.message };
+  for (let attempt = 0; attempt < 3; attempt++) {
+    for (const method of (mcp ? ['POST'] : ['HEAD', 'GET'])) {
+      try {
+        response = await fetchImpl(url, {
+          method, redirect: 'follow', signal: AbortSignal.timeout(12_000), ...(mcp ? initialize : {}),
+        });
+      } catch (error) {
+        return { url, status: 0, ok: false, note: error.message };
+      }
+      if (response.status < 400) break;
     }
-    if (response.status < 400) break;
+    if (response.status !== 429 || attempt === 2) break;
+    await sleep(retryDelay(response, attempt));
   }
 
   const status = response.status;
+  if (status === 429) return { url, status, ok: true, note: 'rate limited (HTTP 429): the host answered, so the link is not dead' };
   if (status === 503 && paused && Date.parse(response.headers.get('retry-after')) === Date.parse(paused.until)) {
     return { url, status, ok: true, note: paused.reason };
   }
