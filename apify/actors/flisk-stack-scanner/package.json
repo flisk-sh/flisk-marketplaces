@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "description": "Apify Actor that scans a Git repo for Flisk service.json manifests.",
+  "license": "MIT",
   "scripts": {
     "start": "node src/main.js",
     "test": "node --test"

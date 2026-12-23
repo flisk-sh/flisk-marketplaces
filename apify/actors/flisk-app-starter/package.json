@@ -4,6 +4,7 @@
   "type": "module",
   "private": true,
   "description": "Apify Actor that hands you a ready-to-run Flisk app starter.",
+  "license": "MIT",
   "scripts": {
     "start": "node src/main.js"
   },
