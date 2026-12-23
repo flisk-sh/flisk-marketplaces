@@ -9,12 +9,12 @@ here="$(cd "$(dirname "$0")" && pwd)"
 question=""
 paths=()
 mode=""
-while [ $# -gt 0 ]; do
+while [[ $# -gt 0 ]]; do
   case "$1" in
     --question) question="${2:?--question needs a value}"; mode=""; shift 2 ;;
     --paths) mode=paths; shift ;;
     --*) echo "bulk-read: unknown option $1" >&2; exit 2 ;;
-    *) if [ "$mode" = paths ]; then paths+=("$1"); shift; else echo "bulk-read: unexpected argument $1" >&2; exit 2; fi ;;
+    *) if [[ "$mode" = paths ]]; then paths+=("$1"); shift; else echo "bulk-read: unexpected argument $1" >&2; exit 2; fi ;;
   esac
 done
 [ -n "$question" ] && [ "${#paths[@]}" -gt 0 ] || { echo "usage: bulk-read --question \"...\" --paths FILE [FILE ...]" >&2; exit 2; }
@@ -27,13 +27,13 @@ numbered() { # file, first line, last line: the slice with its real line numbers
 
 corpus=""
 for p in "${paths[@]}"; do
-  [ -f "$p" ] || { echo "bulk-read: no such file: $p" >&2; exit 1; }
+  [[ -f "$p" ]] || { echo "bulk-read: no such file: $p" >&2; exit 1; }
   corpus+=$(printf '<file path="%s">\n%s\n</file>\n' "$p" "$(numbered "$p" 1 999999999)")$'\n'
 done
 
 rc=0
 printf '%s\nQuestion: %s\n' "$corpus" "$question" | SHUNT_CHUNKABLE=1 shunt_ask "$system" && exit 0 || rc=$?
-[ "$rc" -eq 75 ] || exit "$rc"
+[[ "$rc" -eq 75 ]] || exit "$rc"
 
 # Haiku is unavailable and the files are too big for a local model to read at once, which makes it drift on line numbers and
 # take minutes. Ask about SHUNT_CHUNK_LINES lines at a time (real line numbers kept) and join the answers.
@@ -42,7 +42,7 @@ case "$step" in '' | *[!0-9]* | 0) step=250 ;; esac
 for p in "${paths[@]}"; do
   total=$(awk 'END { print NR }' "$p")
   from=1
-  while [ "$from" -le "$total" ]; do
+  while [[ "$from" -le "$total" ]]; do
     to=$((from + step - 1))
     chunk=$(printf '<file path="%s" lines="%d-%d">\n%s\n</file>\nQuestion: %s\nThis is only lines %d-%d of a larger file. Report only what is in these lines. If nothing applies, reply exactly NONE.\n' \
       "$p" "$from" "$to" "$(numbered "$p" "$from" "$to")" "$question" "$from" "$to")

@@ -3,12 +3,12 @@
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"; [ -n "${srv:-}" ] && kill "$srv" 2>/dev/null' EXIT
+trap 'rm -rf "$tmp"; [[ -n "${srv:-}" ]] && kill "$srv" 2>/dev/null' EXIT
 pass=0 fail=0
 ok() { pass=$((pass + 1)); }
 bad() { fail=$((fail + 1)); echo "FAIL: $1"; }
 expect() { # name, want, got
-  if [ "$2" = "$3" ]; then ok; else bad "$1 (want '$2', got '$3')"; fi
+  if [[ "$2" = "$3" ]]; then ok; else bad "$1 (want '$2', got '$3')"; fi
 }
 contains() { # name, needle, haystack
   case "$3" in *"$2"*) ok ;; *) bad "$1 (no '$2' in '$3')" ;; esac
@@ -64,7 +64,7 @@ s.serve_forever()
 PY
 python3 "$tmp/stub.py" >"$tmp/port" &
 srv=$!
-for _ in $(seq 1 50); do [ -s "$tmp/port" ] && break; sleep 0.1; done
+for _ in $(seq 1 50); do [[ -s "$tmp/port" ]] && break; sleep 0.1; done
 export SHUNT_OLLAMA_HOST="http://127.0.0.1:$(cat "$tmp/port")"
 
 mkdir -p "$tmp/bin"
@@ -125,7 +125,7 @@ s.serve_forever()
 PY
 python3 "$tmp/none.py" >"$tmp/noneport" &
 nsrv=$!
-for _ in $(seq 1 50); do [ -s "$tmp/noneport" ] && break; sleep 0.1; done
+for _ in $(seq 1 50); do [[ -s "$tmp/noneport" ]] && break; sleep 0.1; done
 out=$(SHUNT_OLLAMA_HOST="http://127.0.0.1:$(cat "$tmp/noneport")" SHUNT_OLLAMA_MAX_CHARS=10 SHUNT_CHUNK_LINES=2 PATH="$tmp/failbin:$PATH" "$root/scripts/bulk-read" --question "what?" --paths "$tmp/five.txt" 2>/dev/null)
 kill "$nsrv" 2>/dev/null; wait "$nsrv" 2>/dev/null
 expect "'- None.' chunks are dropped" "" "$out"
@@ -138,4 +138,4 @@ expect "'- None.' chunks are dropped" "" "$out"
 expect "code-write writes target without fences" "OLLAMA:True" "$(cat "$tmp/sub/out.txt" 2>/dev/null)"
 
 echo "shunt evals: $pass passed, $fail failed"
-[ "$fail" -eq 0 ]
+[[ "$fail" -eq 0 ]]
