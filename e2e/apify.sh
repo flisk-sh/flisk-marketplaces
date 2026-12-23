@@ -16,7 +16,7 @@ call() { # actor input -> sets DATASET_ID and KV_ID
   out="$(apify call "$USER_NAME/$1" --input "$2" 2>&1)" || { echo "$out" | tail -20 >&2; fail "$1 run failed"; }
   DATASET_ID="$(echo "$out" | sed -n 's/^Dataset ID: *//p' | tail -1)"
   KV_ID="$(echo "$out" | sed -n 's/^Key-value store ID: *//p' | tail -1)"
-  [ -n "$DATASET_ID" ] || fail "$1 gave no dataset"
+  [[ -n "$DATASET_ID" ]] || fail "$1 gave no dataset"
   apify datasets get-items "$DATASET_ID" 2>/dev/null | sed -n '/^[\[{]/,$p' > "$WORK/items.json"
 }
 field() { python3 -c "import json,sys; d=json.load(open('$WORK/items.json')); print(eval(sys.argv[1]))" "$1"; }
@@ -28,10 +28,10 @@ for t in ecommerce saas restaurant agent-stack user-management example; do
   curl -fsS -o "$WORK/$t.zip" "$url" || fail "$t: download link does not work"
   rm -rf "$WORK/$t" && mkdir "$WORK/$t" && unzip -q "$WORK/$t.zip" -d "$WORK/$t"
   proj="$WORK/$t/e2e-$t"
-  [ -d "$proj" ] || fail "$t: zip has no e2e-$t folder"
-  [ -z "$(find "$proj" -maxdepth 1 -name .git)" ] || fail "$t: zip contains .git"
+  [[ -d "$proj" ]] || fail "$t: zip has no e2e-$t folder"
+  [[ -z "$(find "$proj" -maxdepth 1 -name .git)" ]] || fail "$t: zip contains .git"
   n="$(find "$proj" -name service.json -not -path '*/node_modules/*' | wc -l | tr -d ' ')"
-  [ "$n" -ge 1 ] || fail "$t: no service.json in zip"
+  [[ "$n" -ge 1 ]] || fail "$t: no service.json in zip"
   ok "starter $t: downloadable, $n service.json files"
   if command -v flisk >/dev/null; then
     stack="$(field "(d[0]['run'][-1].split(' ',2)[2] if d[0]['run'][-1].count(' ')>1 else '')")"
@@ -59,8 +59,8 @@ fi
 # --- Scanner: must list the pieces of a known app and find no problems ------
 call flisk-stack-scanner '{"repoUrl":"https://github.com/flisk-sh/flisk-example"}'
 rows="$(field "len(d)")"; bad="$(field "sum(1 for r in d if r.get('issues'))")"
-[ "$rows" -ge 1 ] || fail "scanner found no pieces"
-[ "$bad" -eq 0 ] || fail "scanner reported problems on a known-good app"
+[[ "$rows" -ge 1 ]] || fail "scanner found no pieces"
+[[ "$bad" -eq 0 ]] || fail "scanner reported problems on a known-good app"
 ok "scanner: $rows pieces, 0 problems"
 
 echo "ALL E2E CHECKS PASSED"

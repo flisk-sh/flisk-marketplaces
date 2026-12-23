@@ -19,8 +19,8 @@ shunt_ollama() {
   command -v curl >/dev/null 2>&1 || return 1
   # A fixed 32k window makes the first token very slow on a laptop, so ask for about 3 characters per token plus room for the answer.
   ctx="${SHUNT_OLLAMA_CTX:-$(( (${#system} + ${#prompt}) / 3 + ${SHUNT_OLLAMA_PREDICT:-2048} + 512 ))}"
-  [ "$ctx" -lt 4096 ] && ctx=4096
-  [ "$ctx" -gt 32768 ] && ctx=32768
+  [[ "$ctx" -lt 4096 ]] && ctx=4096
+  [[ "$ctx" -gt 32768 ]] && ctx=32768
   body=$(jq -n --arg model "${SHUNT_OLLAMA_MODEL:-qwen2.5-coder:7b}" --arg system "$system" --arg prompt "$prompt" \
     --argjson ctx "$ctx" --argjson predict "${SHUNT_OLLAMA_PREDICT:-2048}" \
     '{model: $model, stream: false, options: {temperature: 0.2, num_ctx: $ctx, num_predict: $predict},
@@ -30,7 +30,7 @@ shunt_ollama() {
     return 1
   }
   out=$(printf '%s' "$out" | jq -r '.message.content // empty') || return 1
-  [ -n "$out" ] || return 1
+  [[ -n "$out" ]] || return 1
   printf '%s\n' "$out"
 }
 
