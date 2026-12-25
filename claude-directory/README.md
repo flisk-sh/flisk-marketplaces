@@ -34,7 +34,7 @@ Submit order: each draft is filled by an agent; a person ticks the compliance bo
 
 - **One line:** Search the web and places in one call, free, with no API key. Results from Wikipedia, Hacker News, GitHub, Stack Overflow, arXiv and a general web index, plus OpenStreetMap places.
 - **Tools:** `search_web` (q), `search_places` (q, lat?, lon?), `reverse_geocode` (lat, lon), `place_details` (name, town?, osm?, lat?, lon?). All read-only.
-- **Prompts:** `search_the_web` (needs `q`), `find_a_place` (needs `q`).
+- **Prompts:** none since 2026-12-25. Claude asked for the list in every session and each question ran the Worker (flisk-sh/gel ADR 0019). If the listing's form still names `search_the_web` or `find_a_place`, remove them there.
 - **Use cases:** "Search the web for the latest Bun release notes." · "Find Ljubljana Castle and give me its opening hours and website." · "What is at 46.0511, 14.5051?"
 - **Data handling:** no account, no key, nothing stored; queries are cached for an hour to spare the free sources. Authentication: none.
 - **Icon:** `https://search.flisk.si/icon-512.png`
@@ -118,7 +118,7 @@ In the data-handling step, Link Preview Check and Email Domain Score were declar
 
 ## Rules we follow
 
-- Every connector lists its **prompts** as well as its tools, and the prompts must answer `prompts/list` on the live server first.
+- A connector that has **prompts** lists them as well as its tools, and they must answer `prompts/list` on the live server first. Web Search, No Key has none on purpose.
 
 - Names are the words people type, in plain English.
 - The directory takes the favicon of the registrable domain, so always set a custom icon URL to the server's own `/icon-512.png`.
