@@ -19,9 +19,9 @@ Portal: `claude.ai/directory/manage` → Submit new → **MCP connector**. It is
 10. Do not run two submissions at once: drafts live in the tab and an entry can be submitted without anyone pressing Submit. Re-check `claude.ai/directory/manage` for the real state.
 11. After approval, "Publish" is the user's. Edits to an approved listing (`…/manage/<slug>/edit`) send it back to review.
 
-## Prompts (required in every listing)
+## Prompts (in the listing of every server that has them)
 
-Every MCP server ships prompts as well as tools. Before any listing or submission:
+Most of our MCP servers ship prompts as well as tools. search.flisk.si has none on purpose: each `prompts/list` question ran its Worker (flisk-sh/gel ADR 0019). If the server has prompts, before any listing or submission:
 1. Check the live server answers `prompts/list` with the expected names (see the curl in README.md). If it returns "Method not found", the server isn't deployed with prompts yet: deploy first, and ask the user for the deploy yes.
 2. Put the prompt names and what each one needs (for example `build_my_app` needs `what`) in the listing's prompt field, the copy, and the test steps.
 3. Prompts are read-only text the client shows to the user; they don't call anything themselves. Say so in the reviewer notes.

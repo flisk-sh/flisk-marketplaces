@@ -52,8 +52,8 @@ SERVERS = {
         url="https://search.flisk.si/mcp", icon="https://search.flisk.si/icon-512.png", server_name="flisk-search",
         tools={"search_web": {"q": "cloudflare workers"}, "search_places": {"q": "Ljubljana"},
                "reverse_geocode": {"lat": 46.0511, "lon": 14.5051}, "place_details": {"name": "Ljubljana Castle", "town": "Ljubljana"}},
-        prompts={"search_the_web": {"q": "cloudflare workers"}, "find_a_place": {"q": "Ljubljana Castle"}},
-        required_args={"search_the_web": ["q"], "find_a_place": ["q"]},
+        prompts={},  # removed on 2026-12-25 to save Worker requests (flisk-sh/gel ADR 0019)
+        required_args={},
     ),
     "maps": dict(
         url="https://maps.flisk.si/mcp", icon="https://maps.flisk.si/icon-512.png", server_name="flisk-maps",
