@@ -109,7 +109,7 @@ Free, read-only, no account, no API key. None of the four has MCP prompts. Claud
 
 | Product | What it does |
 | --- | --- |
-| [**Flisk Tools**](https://github.com/flisk-sh/flisk-tools) | Run small web and GitHub tools on your own GitHub, free. A store with no server, no database, no keys |
+| [**Flisk Tools**](https://github.com/flisk-sh/awesome-claude-skills) | Run small web and GitHub tools on your own GitHub, free. A store with no server, no database, no keys |
 | [**DevEx Roadmap**](https://roadmap.flisk.si) | A community-edited map of local developer tools |
 | [**README Diagram**](https://diagram.flisk.si/) | Turns any README into an animated SVG diagram, no LLM |
 | [**Run My Agents**](https://run-my-agents.flisk.si/) | Claude Code, simplified. No server, no keys |
