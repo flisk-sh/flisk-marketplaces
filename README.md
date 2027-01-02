@@ -68,10 +68,10 @@ Columns are the six questions. Rows are the six stages, from idea to proof. Ever
 </table>
 
 <details>
-<summary><b>📚 [Flisk docs, Helpdock](https://helpdock.flisk.si)</b> (a help center, not an app builder; paused until 2027-01-01)</summary>
+<summary><b>📚 Flisk docs, Helpdock</b> (a help center, not an app builder; paused)</summary>
 
-Ask how to use Flisk in plain words: [`how do I start`, `docs for deploy`, or paste an error](https://helpdock.flisk.si).
-**MCP:** [`helpdock.flisk.si/mcp`](https://helpdock.flisk.si/mcp) · **Tools:** `search_docs`, `ask_help_center` · **Prompts:** none yet. Not in the Claude directory yet.
+Paused for now. It answers questions on how to use Flisk in plain words. Code: [flisk-sh/helpdock](https://github.com/flisk-sh/helpdock).
+**MCP:** paused · **Tools:** `search_docs`, `ask_help_center` · **Prompts:** none yet. Not in the Claude directory yet.
 
 </details>
 
@@ -183,7 +183,7 @@ Checked 2026-11-08. ✅ [live](#-distribution-board) · ⏳ [in review or queued
 | 2 | [Put My Page Online](https://pages.flisk.si) | [5 · Listed](https://github.com/flisk-sh/pages) | [Start the Claude connector and plugin again](claude-directory/README.md): neither is in the submissions list | [User](https://claude.ai/directory/manage) |
 | 3 | [Get My Site Found by AI](https://citable.flisk.si) | [5 · Listed](https://www.producthunt.com/products/citable-3) | [Plugin waits for an Anthropic reviewer](claude-directory/README.md) | [Anthropic](https://claude.ai/directory/manage) |
 | 4 | [Improve My README](https://readme.flisk.si) | [5 · Listed](https://readme.flisk.si) | [Plugin waits for an Anthropic reviewer](claude-directory/README.md) · [npm](https://www.npmjs.com/package/@flisk-sh/readme-score) | [Anthropic, then user (npm)](https://claude.ai/directory/manage) |
-| 5 | [Helpdock](https://helpdock.flisk.si) | [4 · Ship](https://github.com/flisk-sh/helpdock) | [Add prompts](https://helpdock.flisk.si/mcp) · [submit to the Claude directory](claude-directory/README.md) | [Maintainer](https://github.com/flisk-sh/helpdock) |
+| 5 | Helpdock (paused) | [4 · Ship](https://github.com/flisk-sh/helpdock) | Add prompts · [submit to the Claude directory](claude-directory/README.md) | [Maintainer](https://github.com/flisk-sh/helpdock) |
 | 6–10 | [next batch](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) | [1 · Idea](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) | [Name, promise, four tools](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) | [Factory planner](https://github.com/flisk-sh/flisk-cli/tree/main/workers/app-builder-mcp) |
 
 ### ✅ [The per-app checklist](#-the-per-app-checklist)
